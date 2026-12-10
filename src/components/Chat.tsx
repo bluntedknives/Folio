@@ -26,6 +26,7 @@ import { Plotter } from "./Plotter";
 import { StudyMode } from "./StudyMode";
 import {
   ArrowDownIcon,
+  DocIcon,
   DownloadIcon,
   PanelIcon,
   PlusIcon,
@@ -351,8 +352,21 @@ export function Chat() {
   const canExport = messages.some((m) => m.content.trim());
   const canRegenerate = !streaming && messages.some((m) => m.role === "user");
 
+  // One composer, placed in the middle of the empty page or docked under the
+  // conversation. Rendering it twice would duplicate the textarea state.
+  const composer = (
+    <Composer
+      disabled={!hydrated || streaming}
+      streaming={streaming}
+      modelLabel={activeModel?.label ?? "Auto"}
+      onSend={send}
+      onStop={stop}
+      onOpenPlotter={() => setPlotterOpen(true)}
+    />
+  );
+
   return (
-    <div className="flex h-dvh overflow-hidden bg-ink-100">
+    <div className="app-shell">
       {/* First thing in the tab order, so a keyboard user can jump past the
           sidebar and land on the conversation. Hidden until it is focused. */}
       <a href="#main" className="skip-link">
@@ -362,6 +376,7 @@ export function Chat() {
         conversations={summaries}
         activeId={conversation?.id ?? null}
         open={sidebarOpen}
+        onOpen={() => setSidebarOpen(true)}
         onClose={() => setSidebarOpen(false)}
         onNew={startNew}
         onSelect={select}
@@ -378,111 +393,121 @@ export function Chat() {
       <StudyMode open={studyOpen} onClose={() => setStudyOpen(false)} />
 
       <main id="main" tabIndex={-1} className="relative flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-1.5 px-3 sm:px-5">
+        <header className="topbar">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
-            aria-label="Open sidebar"
-            className="icon-button md:hidden"
+            aria-label="Open chats"
+            className="topbar-menu"
           >
             <PanelIcon className="h-4 w-4" />
           </button>
-          <h1 className="truncate text-[0.9375rem] font-medium text-ink-900">
-            {conversation?.title ?? "New chat"}
-          </h1>
-          <span
-            aria-live="polite"
-            className="ml-auto hidden items-center gap-1.5 text-[0.6875rem] text-ink-500 sm:flex"
-          >
-            {streaming ? (
-              <>
-                <SpinnerIcon className="spin h-3 w-3 text-accent" />
-                {working}
-              </>
-            ) : (
-              <>
-                <span className="h-1.5 w-1.5 rounded-full bg-ok" />
-                {activeModel ? `${activeModel.label} · auto` : "Ready"}
-              </>
-            )}
-          </span>
-          <button
-            type="button"
-            onClick={() => setStudyOpen(true)}
-            aria-label="Open study mode"
-            title="Study mode: share your screen"
-            className="icon-button"
-          >
-            <ScreenIcon className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={exportChat}
-            disabled={!canExport}
-            aria-label="Export chat as Markdown"
-            title="Export as Markdown"
-            className="icon-button disabled:opacity-30"
-          >
-            <DownloadIcon className="h-4 w-4" />
-          </button>
+
+          <div className="tab-chip">
+            <DocIcon className="h-3.5 w-3.5 shrink-0 text-ink-500" />
+            <span className="min-w-0 truncate">{conversation?.title ?? "New chat"}</span>
+            <button
+              type="button"
+              onClick={exportChat}
+              disabled={!canExport}
+              aria-label="Export chat as Markdown"
+              title="Export as Markdown"
+              className="tab-chip-action"
+            >
+              <DownloadIcon className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={startNew}
             aria-label="New chat"
-            className="icon-button md:hidden"
+            title="New chat"
+            className="icon-button"
           >
             <PlusIcon className="h-4 w-4" />
           </button>
+
+          <div className="ml-auto flex items-center gap-1">
+            <span
+              aria-live="polite"
+              className="mr-1 hidden items-center gap-1.5 text-[0.75rem] text-ink-500 sm:flex"
+            >
+              {streaming ? (
+                <>
+                  <SpinnerIcon className="spin h-3 w-3 text-accent" />
+                  {working}
+                </>
+              ) : (
+                <>
+                  <span className="h-1.5 w-1.5 rounded-full bg-ok" />
+                  {activeModel ? activeModel.label : "Ready"}
+                </>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => setStudyOpen(true)}
+              aria-label="Open study mode"
+              title="Study mode: share your screen"
+              className="icon-button"
+            >
+              <ScreenIcon className="h-4 w-4" />
+            </button>
+          </div>
         </header>
 
-        <div
-          ref={scrollRef}
-          onScroll={onScroll}
-          className="relative flex-1 overflow-y-auto overscroll-contain"
-        >
-          {messages.length === 0 ? (
+        {messages.length === 0 ? (
+          <div
+            ref={scrollRef}
+            onScroll={onScroll}
+            className="relative flex-1 overflow-y-auto overscroll-contain"
+          >
             <EmptyState
               onPick={(text) => void send(text, [])}
               onOpenPlotter={() => setPlotterOpen(true)}
+              composer={composer}
             />
-          ) : (
-            <div className="mx-auto max-w-3xl py-6">
-              {messages.map((m, i) => (
-                <MessageBubble
-                  key={m.id}
-                  message={m}
-                  streaming={streaming && i === messages.length - 1}
-                  workingLabel={streaming && i === messages.length - 1 ? working : undefined}
-                  onAsk={(text) => void send(text, [])}
-                  onRegenerate={
-                    canRegenerate && i === messages.length - 1
-                      ? () => void regenerate()
-                      : undefined
-                  }
-                />
-              ))}
-            </div>
-          )}
-
-          {!pinned && (
-            <button
-              type="button"
-              onClick={scrollToBottom}
-              aria-label="Scroll to latest"
-              className="fade sticky bottom-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border border-stroke-strong bg-ink-200/90 text-ink-700 shadow-lg backdrop-blur transition-colors hover:text-ink-900"
+          </div>
+        ) : (
+          <>
+            <div
+              ref={scrollRef}
+              onScroll={onScroll}
+              className="relative flex-1 overflow-y-auto overscroll-contain"
             >
-              <ArrowDownIcon className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+              <div className="chat-col py-4">
+                {messages.map((m, i) => (
+                  <MessageBubble
+                    key={m.id}
+                    message={m}
+                    streaming={streaming && i === messages.length - 1}
+                    workingLabel={streaming && i === messages.length - 1 ? working : undefined}
+                    onAsk={(text) => void send(text, [])}
+                    onRegenerate={
+                      canRegenerate && i === messages.length - 1
+                        ? () => void regenerate()
+                        : undefined
+                    }
+                  />
+                ))}
+              </div>
 
-        <Composer
-          disabled={!hydrated || streaming}
-          streaming={streaming}
-          onSend={send}
-          onStop={stop}
-          onOpenPlotter={() => setPlotterOpen(true)}
-        />
+              {!pinned && (
+                <button
+                  type="button"
+                  onClick={scrollToBottom}
+                  aria-label="Scroll to latest"
+                  className="fade sticky bottom-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border border-stroke-strong bg-ink-100/90 text-ink-700 shadow-lg backdrop-blur transition-colors hover:text-ink-900"
+                >
+                  <ArrowDownIcon className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="chat-dock">{composer}</div>
+          </>
+        )}
 
         {/*
           A study tool is used by students, so the terms need to be visible

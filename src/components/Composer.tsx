@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Attachment } from "@/lib/types";
 import {
   AudioIcon,
+  ChevronIcon,
   DocumentIcon,
   GlobeIcon,
   ImageIcon,
@@ -32,12 +33,15 @@ const ACCEPT =
 export function Composer({
   disabled,
   streaming,
+  modelLabel,
   onSend,
   onStop,
   onOpenPlotter,
 }: {
   disabled: boolean;
   streaming: boolean;
+  /** Shown in the composer like a model picker, though the route picks it. */
+  modelLabel?: string;
   onSend: (text: string, attachments: Attachment[]) => void;
   onStop: () => void;
   onOpenPlotter: () => void;
@@ -99,8 +103,7 @@ export function Composer({
   const pages = video ? [] : findWebLinks(text);
 
   return (
-    <div className="px-3 pt-1 pb-4 sm:px-6">
-      <div className="mx-auto max-w-3xl">
+    <div className="w-full">
         {notice && (
           <p className="rise mb-2 flex items-center gap-1.5 text-[0.75rem] text-danger">{notice}</p>
         )}
@@ -157,13 +160,8 @@ export function Composer({
             setDragging(false);
             void addFiles(Array.from(e.dataTransfer.files));
           }}
-          className={`composer relative flex items-end gap-0.5 rounded-[1.75rem] border p-1.5 transition-[border-color,box-shadow,background-color] duration-200 ${
-            dragging
-              ? "border-accent bg-accent/[0.06]"
-              : focused
-                ? "border-ink-400 bg-ink-150"
-                : "border-stroke bg-ink-150"
-          }`}
+          className={`composer-card ${dragging ? "is-dragging" : ""}`}
+          data-focused={focused}
         >
           <input
             ref={fileRef}
@@ -176,27 +174,6 @@ export function Composer({
               e.target.value = "";
             }}
           />
-
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            disabled={disabled || busy}
-            aria-label="Attach a file"
-            title="Attach an image, PDF or audio clip"
-            className="composer-icon"
-          >
-            {busy ? <SpinnerDot /> : <PlusIcon className="h-[1.15rem] w-[1.15rem]" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenPlotter}
-            aria-label="Open the plotter"
-            title="Plot a graph"
-            className="composer-icon"
-          >
-            <PlotIcon className="h-[1.15rem] w-[1.15rem]" />
-          </button>
 
           <textarea
             ref={areaRef}
@@ -219,42 +196,73 @@ export function Composer({
                 submit();
               }
             }}
-            placeholder="Ask about any homework, or paste a file…"
-            className="max-h-[15rem] flex-1 resize-none bg-transparent px-1.5 py-2.5 text-[0.9375rem] leading-relaxed text-ink-900 outline-none placeholder:text-ink-500"
+            placeholder="Ask about any homework…"
+            className="composer-input"
           />
 
-          {streaming ? (
+          <div className="composer-row">
             <button
               type="button"
-              onClick={onStop}
-              aria-label="Stop generating"
-              title="Stop"
-              className="composer-send border border-stroke bg-ink-100 text-ink-800 hover:bg-ink-200"
+              onClick={() => fileRef.current?.click()}
+              disabled={disabled || busy}
+              aria-label="Attach a file"
+              title="Attach an image, PDF or audio clip"
+              className="composer-icon"
             >
-              <StopIcon className="h-3.5 w-3.5" />
+              {busy ? <SpinnerDot /> : <PlusIcon className="h-[1.15rem] w-[1.15rem]" />}
             </button>
-          ) : (
+
             <button
               type="button"
-              onClick={submit}
-              disabled={!canSend}
-              aria-label="Send"
-              title="Send"
-              className={`composer-send ${
-                canSend
-                  ? "bg-solid text-solid-fg hover:opacity-90 active:scale-95"
-                  : "bg-ink-300 text-ink-500"
-              }`}
+              onClick={onOpenPlotter}
+              aria-label="Open the plotter"
+              title="Plot a graph"
+              className="composer-icon"
             >
-              <SendIcon className="h-[1.15rem] w-[1.15rem]" />
+              <PlotIcon className="h-[1.15rem] w-[1.15rem]" />
             </button>
-          )}
+
+            <div className="ml-auto flex items-center gap-1">
+              {modelLabel && (
+                <span className="model-chip" title="Chosen automatically for each message">
+                  {modelLabel}
+                  <ChevronIcon className="h-3 w-3" />
+                </span>
+              )}
+
+              {streaming ? (
+                <button
+                  type="button"
+                  onClick={onStop}
+                  aria-label="Stop generating"
+                  title="Stop"
+                  className="composer-send bg-ink-150 text-ink-800 hover:bg-ink-250"
+                >
+                  <StopIcon className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={submit}
+                  disabled={!canSend}
+                  aria-label="Send"
+                  title="Send"
+                  className={`composer-send ${
+                    canSend
+                      ? "bg-solid text-solid-fg hover:opacity-90 active:scale-95"
+                      : "bg-ink-200 text-ink-450"
+                  }`}
+                >
+                  <SendIcon className="h-[1.15rem] w-[1.15rem]" />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
-        <p className="mt-2 text-center text-[0.6875rem] text-ink-500">
-          Paste or drop images, PDFs, audio and video. Everything stays on this device.
-        </p>
-      </div>
+      <p className="composer-hint">
+        Paste or drop images, PDFs, audio and video. Everything stays on this device.
+      </p>
     </div>
   );
 }

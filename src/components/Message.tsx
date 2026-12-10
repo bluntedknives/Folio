@@ -11,6 +11,7 @@ import { PageCard } from "./PageCard";
 import { copyFormatted } from "@/lib/export";
 import { findVideoUrl } from "@/lib/youtube";
 import { findWebLinks } from "@/lib/urls";
+import { getModel } from "@/lib/models";
 import { AudioIcon, CheckIcon, CopyIcon, FolioMark, RefreshIcon } from "./icons";
 
 /**
@@ -80,7 +81,7 @@ function UserBubble({ message }: { message: ChatMessage }) {
   ]);
 
   return (
-    <div className="rise flex justify-end px-4 py-3 sm:px-6">
+    <div className="rise flex justify-end py-3">
       <div className="flex max-w-[min(42rem,85%)] flex-col items-end gap-2">
         {message.attachments && message.attachments.length > 0 && (
           <div className="flex flex-wrap justify-end gap-2">
@@ -149,6 +150,7 @@ function AssistantBubble({
 }) {
   const [copied, setCopied] = useState(false);
   const empty = !message.content.trim();
+  const modelName = message.model ? getModel(message.model)?.label : undefined;
 
   async function copy() {
     try {
@@ -161,16 +163,18 @@ function AssistantBubble({
   }
 
   return (
-    <div className="rise group flex gap-3 px-4 py-4 sm:px-6">
-      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center">
+    <div className="rise group flex gap-3 py-4">
+      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-stroke bg-ink-050">
         <FolioMark
-          className={`h-[1.35rem] w-[1.35rem] ${
-            streaming ? "text-accent pulse-soft" : "text-ink-800"
-          }`}
+          className={`h-4 w-4 ${streaming ? "text-accent pulse-soft" : "text-ink-800"}`}
         />
       </div>
 
-      <div className="min-w-0 flex-1 pt-0.5">
+      <div className="min-w-0 flex-1">
+        <div className="mb-1 flex items-baseline gap-2">
+          <span className="text-[0.8125rem] font-medium text-ink-900">Folio</span>
+          {modelName && <span className="text-[0.6875rem] text-ink-500">{modelName}</span>}
+        </div>
         {message.reasoning && (
           <Thinking text={message.reasoning} streaming={streaming && empty} answerStarted={!empty} />
         )}

@@ -40,6 +40,14 @@ npm run start -- -p 12000
   prefix. `.env*` is gitignored; only `.env.example` (placeholder) is tracked.
 - Model choice is automatic (`routeFor` in `src/lib/models.ts`). The API
   route rejects any model outside the allow-list.
+- **The shell is one rail plus one column** (`.app-shell` in `globals.css`).
+  The rail is icon-only; chat history lives in `.rail-panel`, which slides over
+  the page and is toggled from the rail. Do not reintroduce a permanent second
+  column. The composer is a single `.composer-card` rendered once by `Chat` and
+  placed either inside `EmptyState` (empty chat) or in `.chat-dock` — two
+  instances would fork the textarea state. Layout rules that beat a Tailwind
+  utility (`.icon-button` vs `md:hidden`) need their own class; see
+  `.topbar-menu`.
 
 ## Credentials
 
@@ -51,12 +59,13 @@ Two separate credentials, stored in two different places. Do not mix them up.
   shape; never put a real key there or in any other tracked file.
 - **GitHub access** — for pushing this repo. Two paths exist, and only one of
   them can write. **Use SSH.**
-  - **SSH deploy key (works, use this).** `git@github.com:bluntedknives/Folio.git`,
-    keyed by `/workspace/.secrets/folio_deploy`. `~/.ssh` is on the ephemeral
-    overlay and the ssh client itself is often absent, so after any container
-    reset run `sh /workspace/.secrets/setup-ssh.sh` first (it installs
-    openssh-client, rebuilds `~/.ssh`, and restores the git identity). Verify
-    with `ssh -T git@github.com`, which should greet `bluntedknives/Folio`.
+  - **SSH deploy key (works, use this).** Keypair at `~/.ssh/folio_deploy`
+    (private) and `~/.ssh/folio_deploy.pub` (public); `~/.ssh/config` maps the
+    host alias `github-folio` to it. The remote is
+    `git@github-folio:bluntedknives/Folio.git`. Verify with
+    `ssh -T git@github-folio`, which should greet `bluntedknives/Folio!`.
+    `~/.ssh` is on the ephemeral overlay, so after a container reset the key
+    must be regenerated and its public half re-registered on GitHub.
   - **Brokered HTTPS token (read-only for this repo).** It is *not* a
     `GITHUB_TOKEN` environment variable. The account token sits in
     `~/.openhands/git-credentials/github.token`, and git calls
@@ -91,19 +100,15 @@ through it fails with `403 Resource not accessible by integration`.
 The working fix is an SSH **deploy key** with write access, which bypasses the
 brokered connection entirely:
 
-- The keypair is at `/workspace/.secrets/folio_deploy` (private) and
-  `folio_deploy.pub` (public). `/workspace` is a persistent volume; `~/.ssh` is
-  not, so the key lives outside the home directory on purpose. It sits beside
-  the repo rather than inside it, so it can never be committed.
-- `sh /workspace/.secrets/setup-ssh.sh` rebuilds `~/.ssh` (config, known_hosts,
-  permissions) from that key and is safe to re-run. Run it after a container
-  reset. `openssh-client` may need reinstalling first.
-- The remote uses SSH (`git@github.com:bluntedknives/Folio.git`). An
-  `origin-https` remote is kept as a fallback.
+- The keypair lives at `~/.ssh/folio_deploy` with `~/.ssh/config` defining the
+  `github-folio` alias. It is outside the repo, so it can never be committed.
+  Regenerate with `ssh-keygen -t ed25519 -N "" -f ~/.ssh/folio_deploy` after a
+  container reset, then re-register the public half.
+- The remote is `git@github-folio:bluntedknives/Folio.git`.
 - The public key must be added on GitHub as a deploy key **with "Allow write
   access" enabled**, otherwise the push still fails while reads succeed.
 - `Permission denied (publickey)` means the key is offered correctly but is not
-  authorized on GitHub yet. `ssh -v -T git@github.com` shows the fingerprint
+  authorized on GitHub yet. `ssh -v -T git@github-folio` shows the fingerprint
   being offered.
 
 **Commit authorship must be the repo owner.** Vercel only deploys commits it can
