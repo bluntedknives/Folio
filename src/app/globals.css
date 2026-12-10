@@ -10,18 +10,18 @@
   --ink-000: #ffffff;
   --ink-050: #f7f8f8;
   --ink-100: #ffffff;
-  --ink-150: #f0f2f4;
-  --ink-200: #e8ebee;
-  --ink-250: #dfe3e7;
-  --ink-300: #d3d8de;
-  --ink-350: #c4cad1;
-  --ink-400: #aab1b9;
-  --ink-450: #8e969f;
-  --ink-500: #7c848d;
-  --ink-600: #5f676f;
-  --ink-700: #4a5259;
-  --ink-800: #31383e;
-  --ink-900: #14181c;
+  --ink-150: #f2f2f3;
+  --ink-200: #e9e9ea;
+  --ink-250: #dedee0;
+  --ink-300: #d0d1d3;
+  --ink-350: #bcbdbf;
+  --ink-400: #9c9ea1;
+  --ink-450: #84868a;
+  --ink-500: #6b6d70;
+  --ink-600: #55575a;
+  --ink-700: #43454a;
+  --ink-800: #2c2e32;
+  --ink-900: #17181a;
 
   --stroke: rgba(17, 24, 32, 0.11);
   --stroke-strong: rgba(17, 24, 32, 0.19);
@@ -67,25 +67,25 @@
 }
 
 .dark {
-  --ink-000: #050607;
-  --ink-050: #0d0f11;
-  --ink-100: #17191c;
-  --ink-150: #1f2226;
-  --ink-200: #26292e;
-  --ink-250: #2e3238;
-  --ink-300: #383d43;
-  --ink-350: #454b52;
-  --ink-400: #565d65;
-  --ink-450: #6b737c;
-  --ink-500: #838b94;
-  --ink-600: #9aa2ab;
-  --ink-700: #b3bac2;
-  --ink-800: #ccd2d8;
+  --ink-000: #0b0b0c;
+  --ink-050: #121213;
+  --ink-100: #191a1c;
+  --ink-150: #202124;
+  --ink-200: #282a2d;
+  --ink-250: #303235;
+  --ink-300: #3a3c40;
+  --ink-350: #474a4e;
+  --ink-400: #585b61;
+  --ink-450: #6d7178;
+  --ink-500: #85898f;
+  --ink-600: #9ca1a8;
+  --ink-700: #b5bac1;
+  --ink-800: #ced3d9;
   --ink-900: #f2f4f6;
 
-  --stroke: rgba(255, 255, 255, 0.09);
-  --stroke-strong: rgba(255, 255, 255, 0.16);
-  --stroke-faint: rgba(255, 255, 255, 0.05);
+  --stroke: rgba(255, 255, 255, 0.1);
+  --stroke-strong: rgba(255, 255, 255, 0.17);
+  --stroke-faint: rgba(255, 255, 255, 0.06);
 
   --accent: #2dd4bf;
   --accent-dim: #14b8a6;
@@ -96,7 +96,7 @@
   --solid-bg: #f2f4f6;
   --solid-fg: #14181c;
 
-  --surface-raised: #17191c;
+  --surface-raised: #191a1c;
 
   /* Curve palette: brightened for the dark canvas. */
   /* Desmos' curve colours, lifted for the dark canvas. */
@@ -2556,10 +2556,10 @@ input {
   flex-shrink: 0;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.75rem 0;
+  gap: 0.375rem;
+  padding: 0.875rem 0;
   background: var(--ink-050);
-  border-right: 1px solid var(--stroke-faint);
+  border-right: 1px solid var(--stroke);
 }
 @media (min-width: 768px) {
   .rail {
@@ -2742,8 +2742,9 @@ input {
   min-height: 100%;
   flex-direction: column;
   justify-content: center;
-  padding: 2.5rem 1rem 3.5rem;
+  padding: 2.5rem 1rem;
 }
+
 
 .greeting {
   margin: 0;
@@ -2758,8 +2759,8 @@ input {
 .suggest-row {
   display: block;
   width: 100%;
-  border-radius: 0.5rem;
-  padding: 0.4375rem 0.625rem;
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.75rem;
   text-align: left;
   transition: background-color 0.16s;
 }
@@ -2769,13 +2770,15 @@ input {
 .suggest-title {
   display: block;
   font-size: 0.875rem;
-  color: var(--ink-900);
+  font-weight: 500;
+  color: var(--ink-800);
 }
 .suggest-sub {
   display: block;
+  margin-top: 1px;
   font-size: 0.8125rem;
   line-height: 1.45;
-  color: var(--ink-500);
+  color: var(--ink-600);
 }
 
 /* ---------- composer card ---------- */
@@ -2830,10 +2833,8 @@ input {
   display: inline-flex;
   height: 2rem;
   align-items: center;
-  gap: 0.25rem;
-  border-radius: 0.5rem;
-  padding: 0 0.5rem;
-  font-size: 0.8125rem;
+  padding: 0 0.375rem;
+  font-size: 0.75rem;
   color: var(--ink-600);
   white-space: nowrap;
 }
@@ -2842,5 +2843,5 @@ input {
   margin: 0.5rem 0 0;
   text-align: center;
   font-size: 0.6875rem;
-  color: var(--ink-500);
+  color: var(--ink-600);
 }

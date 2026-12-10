@@ -28,22 +28,20 @@ const STARTERS = [
  */
 export function EmptyState({
   onPick,
-  onOpenPlotter,
   composer,
 }: {
   onPick: (text: string) => void;
-  onOpenPlotter: () => void;
   composer?: ReactNode;
 }) {
   return (
     <div className="empty-wrap">
-      <div className="mx-auto w-full max-w-4xl">
+      <div className="mx-auto w-full max-w-2xl">
         <h1 className="greeting rise">{BRAND.tagline}</h1>
 
         <div className="mt-6">{composer}</div>
 
-        <div className="mt-5">
-          <p className="px-2.5 pb-1 text-[0.75rem] text-ink-500">Suggested</p>
+        <div className="mt-7">
+          <p className="px-3 pb-1.5 text-[0.75rem] font-medium text-ink-600">Suggested</p>
           {STARTERS.map((s, i) => (
             <button
               key={s.title}
@@ -56,15 +54,6 @@ export function EmptyState({
               <span className="suggest-sub">{s.body}</span>
             </button>
           ))}
-          <button
-            type="button"
-            onClick={onOpenPlotter}
-            style={{ animationDelay: "220ms" }}
-            className="suggest-row rise"
-          >
-            <span className="suggest-title">Plot it yourself</span>
-            <span className="suggest-sub">Open the plotter and draw any curve, no question needed.</span>
-          </button>
         </div>
       </div>
     </div>

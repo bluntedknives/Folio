@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import type { Attachment } from "@/lib/types";
 import {
   AudioIcon,
-  ChevronIcon,
   DocumentIcon,
   GlobeIcon,
   ImageIcon,
@@ -224,9 +223,8 @@ export function Composer({
 
             <div className="ml-auto flex items-center gap-1">
               {modelLabel && (
-                <span className="model-chip" title="Chosen automatically for each message">
+                <span className="model-chip" title="The model is chosen for each message">
                   {modelLabel}
-                  <ChevronIcon className="h-3 w-3" />
                 </span>
               )}
 
@@ -250,7 +248,7 @@ export function Composer({
                   className={`composer-send ${
                     canSend
                       ? "bg-solid text-solid-fg hover:opacity-90 active:scale-95"
-                      : "bg-ink-200 text-ink-450"
+                      : "bg-ink-200 text-ink-500"
                   }`}
                 >
                   <SendIcon className="h-[1.15rem] w-[1.15rem]" />
@@ -260,9 +258,6 @@ export function Composer({
           </div>
         </div>
 
-      <p className="composer-hint">
-        Paste or drop images, PDFs, audio and video. Everything stays on this device.
-      </p>
     </div>
   );
 }

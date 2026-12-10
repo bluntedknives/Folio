@@ -29,7 +29,6 @@ import {
   DocIcon,
   DownloadIcon,
   PanelIcon,
-  PlusIcon,
   ScreenIcon,
   SpinnerIcon,
 } from "./icons";
@@ -406,27 +405,7 @@ export function Chat() {
           <div className="tab-chip">
             <DocIcon className="h-3.5 w-3.5 shrink-0 text-ink-500" />
             <span className="min-w-0 truncate">{conversation?.title ?? "New chat"}</span>
-            <button
-              type="button"
-              onClick={exportChat}
-              disabled={!canExport}
-              aria-label="Export chat as Markdown"
-              title="Export as Markdown"
-              className="tab-chip-action"
-            >
-              <DownloadIcon className="h-3.5 w-3.5" />
-            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={startNew}
-            aria-label="New chat"
-            title="New chat"
-            className="icon-button"
-          >
-            <PlusIcon className="h-4 w-4" />
-          </button>
 
           <div className="ml-auto flex items-center gap-1">
             <span
@@ -447,6 +426,16 @@ export function Chat() {
             </span>
             <button
               type="button"
+              onClick={exportChat}
+              disabled={!canExport}
+              aria-label="Export chat as Markdown"
+              title="Export as Markdown"
+              className="icon-button disabled:opacity-30"
+            >
+              <DownloadIcon className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
               onClick={() => setStudyOpen(true)}
               aria-label="Open study mode"
               title="Study mode: share your screen"
@@ -463,11 +452,7 @@ export function Chat() {
             onScroll={onScroll}
             className="relative flex-1 overflow-y-auto overscroll-contain"
           >
-            <EmptyState
-              onPick={(text) => void send(text, [])}
-              onOpenPlotter={() => setPlotterOpen(true)}
-              composer={composer}
-            />
+            <EmptyState onPick={(text) => void send(text, [])} composer={composer} />
           </div>
         ) : (
           <>
