@@ -119,7 +119,7 @@ function UserBubble({ message }: { message: ChatMessage }) {
           <PageCard key={page.url} url={page.url} />
         ))}
         {body.trim() && (
-          <div className="rounded-3xl rounded-br-lg bg-ink-150 px-4 py-2.5 text-[0.9375rem] leading-relaxed whitespace-pre-wrap text-ink-900">
+          <div className="rounded-3xl bg-ink-050 px-4 py-3 text-[0.90625rem] leading-relaxed whitespace-pre-wrap text-ink-900">
             {body.trim()}
           </div>
         )}
@@ -164,7 +164,7 @@ function AssistantBubble({
 
   return (
     <div className="rise group flex gap-3 py-4">
-      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-stroke bg-ink-050">
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-stroke bg-ink-050">
         <FolioMark
           className={`h-4 w-4 ${streaming ? "text-accent pulse-soft" : "text-ink-800"}`}
         />
@@ -172,8 +172,8 @@ function AssistantBubble({
 
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-baseline gap-2">
-          <span className="text-[0.8125rem] font-medium text-ink-900">Folio</span>
-          {modelName && <span className="text-[0.6875rem] text-ink-500">{modelName}</span>}
+          <span className="text-[0.90625rem] font-normal text-ink-900">Folio</span>
+          {modelName && <span className="text-[0.8125rem] text-ink-500">{modelName}</span>}
         </div>
         {message.reasoning && (
           <Thinking text={message.reasoning} streaming={streaming && empty} answerStarted={!empty} />

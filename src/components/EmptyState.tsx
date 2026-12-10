@@ -35,7 +35,7 @@ export function EmptyState({
 }) {
   return (
     <div className="empty-wrap">
-      <div className="mx-auto w-full max-w-2xl">
+      <div className="mx-auto w-full max-w-3xl">
         <h1 className="greeting rise">{BRAND.tagline}</h1>
 
         <div className="mt-6">{composer}</div>

@@ -8,7 +8,7 @@
 */
 :root {
   --ink-000: #ffffff;
-  --ink-050: #f7f8f8;
+  --ink-050: #fafafa;
   --ink-100: #ffffff;
   --ink-150: #f2f2f3;
   --ink-200: #e9e9ea;
@@ -39,6 +39,8 @@
 
   /* Cards that float above the page (composer, chips, panels). */
   --surface-raised: #ffffff;
+  --composer-bg: rgba(255, 255, 255, 0.8);
+  --composer-border: rgba(0, 0, 0, 0.055);
 
   /* Curve palette: saturated enough to read on white. */
   /* Desmos' curve colours, darkened slightly for the light canvas. */
@@ -67,21 +69,21 @@
 }
 
 .dark {
-  --ink-000: #0b0b0c;
-  --ink-050: #121213;
-  --ink-100: #191a1c;
-  --ink-150: #202124;
-  --ink-200: #282a2d;
-  --ink-250: #303235;
-  --ink-300: #3a3c40;
-  --ink-350: #474a4e;
-  --ink-400: #585b61;
-  --ink-450: #6d7178;
-  --ink-500: #85898f;
-  --ink-600: #9ca1a8;
-  --ink-700: #b5bac1;
-  --ink-800: #ced3d9;
-  --ink-900: #f2f4f6;
+  --ink-000: #121212;
+  --ink-050: #171717;
+  --ink-100: #1d1d1d;
+  --ink-150: #232323;
+  --ink-200: #2a2a2a;
+  --ink-250: #313131;
+  --ink-300: #3a3a3a;
+  --ink-350: #464646;
+  --ink-400: #565656;
+  --ink-450: #6b6b6b;
+  --ink-500: #858585;
+  --ink-600: #9c9c9c;
+  --ink-700: #b6b6b6;
+  --ink-800: #d0d0d0;
+  --ink-900: #f2f2f2;
 
   --stroke: rgba(255, 255, 255, 0.1);
   --stroke-strong: rgba(255, 255, 255, 0.17);
@@ -96,7 +98,9 @@
   --solid-bg: #f2f4f6;
   --solid-fg: #14181c;
 
-  --surface-raised: #191a1c;
+  --surface-raised: #1d1d1d;
+  --composer-bg: rgba(29, 29, 29, 0.9);
+  --composer-border: rgba(255, 255, 255, 0.07);
 
   /* Curve palette: brightened for the dark canvas. */
   /* Desmos' curve colours, lifted for the dark canvas. */
@@ -2722,7 +2726,7 @@ input {
 
 .chat-col {
   width: 100%;
-  max-width: 56rem;
+  max-width: 58rem;
   margin-inline: auto;
   padding-inline: 1rem;
 }
@@ -2731,7 +2735,7 @@ input {
   padding: 0 1rem 0.25rem;
 }
 .chat-dock > div {
-  max-width: 56rem;
+  max-width: 58rem;
   margin-inline: auto;
 }
 
@@ -2784,21 +2788,18 @@ input {
 /* ---------- composer card ---------- */
 
 .composer-card {
-  border-radius: 1.75rem;
-  border: 1px solid var(--stroke);
-  background: var(--surface-raised);
-  box-shadow:
-    0 8px 28px rgba(17, 24, 32, 0.07),
-    0 1px 2px rgba(17, 24, 32, 0.04);
+  border-radius: 1.5rem;
+  border: 1px solid var(--composer-border);
+  background: var(--composer-bg);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.1);
   transition:
     border-color 0.16s,
     box-shadow 0.16s;
 }
 .composer-card[data-focused="true"] {
   border-color: var(--ink-300);
-  box-shadow:
-    0 10px 32px rgba(17, 24, 32, 0.09),
-    0 1px 2px rgba(17, 24, 32, 0.05);
+  box-shadow: 0 8px 28px -4px rgba(0, 0, 0, 0.13);
 }
 .composer-card.is-dragging {
   border-color: var(--accent);
