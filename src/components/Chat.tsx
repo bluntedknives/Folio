@@ -24,6 +24,8 @@ import { Composer } from "./Composer";
 import { EmptyState } from "./EmptyState";
 import { Plotter } from "./Plotter";
 import { StudyMode } from "./StudyMode";
+import { Settings } from "./Settings";
+import { useMediaQuery } from "@/lib/use-media-query";
 import {
   ArrowDownIcon,
   DocIcon,
@@ -61,9 +63,14 @@ export function Chat() {
   const [hydrated, setHydrated] = useState(false);
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [summaries, setSummaries] = useState<ConversationSummary[]>([]);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Open by default on desktop, as Open WebUI ships it; closed on phones where
+  // the panel would cover the conversation.
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const [sidebarChoice, setSidebarChoice] = useState<boolean | null>(null);
+  const sidebarOpen = sidebarChoice ?? isDesktop;
   const [plotterOpen, setPlotterOpen] = useState(false);
   const [studyOpen, setStudyOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [streaming, setStreaming] = useState(false);
   const [working, setWorking] = useState<string>("Thinking");
   const [pinned, setPinned] = useState(true);
@@ -316,15 +323,17 @@ export function Chat() {
     // that is never typed into still exists in the sidebar after a reload.
     writeConversation(conv);
     setSummaries(listConversations());
-    setSidebarOpen(false);
-  }, []);
+    // On desktop the panel is inline and should stay open; on a phone it is a
+    // slide-over that has to get out of the way.
+    setSidebarChoice(isDesktop ? null : false);
+  }, [isDesktop]);
 
   const select = useCallback((id: string) => {
     abortRef.current?.abort();
     const conv = readConversation(id);
     if (conv) setConversation(conv);
-    setSidebarOpen(false);
-  }, []);
+    setSidebarChoice(isDesktop ? null : false);
+  }, [isDesktop]);
 
   const remove = useCallback((id: string) => {
     removeConversation(id);
@@ -375,12 +384,12 @@ export function Chat() {
         conversations={summaries}
         activeId={conversation?.id ?? null}
         open={sidebarOpen}
-        onOpen={() => setSidebarOpen(true)}
-        onClose={() => setSidebarOpen(false)}
+        onOpen={() => setSidebarChoice(true)}
+        onClose={() => setSidebarChoice(false)}
         onNew={startNew}
         onSelect={select}
         onDelete={remove}
-        onClearAll={clearEverything}
+        onSettings={() => setSettingsOpen(true)}
       />
 
       <Plotter
@@ -391,11 +400,15 @@ export function Chat() {
 
       <StudyMode open={studyOpen} onClose={() => setStudyOpen(false)} />
 
+      {settingsOpen && (
+        <Settings onClose={() => setSettingsOpen(false)} onCleared={clearEverything} />
+      )}
+
       <main id="main" tabIndex={-1} className="relative flex min-w-0 flex-1 flex-col">
         <header className="topbar">
           <button
             type="button"
-            onClick={() => setSidebarOpen(true)}
+            onClick={() => setSidebarChoice(true)}
             aria-label="Open chats"
             className="topbar-menu"
           >

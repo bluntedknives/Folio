@@ -119,7 +119,7 @@ function UserBubble({ message }: { message: ChatMessage }) {
           <PageCard key={page.url} url={page.url} />
         ))}
         {body.trim() && (
-          <div className="rounded-3xl bg-ink-050 px-4 py-3 text-[0.90625rem] leading-relaxed whitespace-pre-wrap text-ink-900">
+          <div className="rounded-3xl bg-[var(--bubble)] px-4 py-3 text-[0.90625rem] leading-relaxed whitespace-pre-wrap text-ink-900">
             {body.trim()}
           </div>
         )}
