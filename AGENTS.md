@@ -33,6 +33,13 @@ npm run start -- -p 12000
   Do not branch on theme in components; add a token instead.
 - `--solid-bg` / `--solid-fg` invert per theme — use `bg-solid text-solid-fg`
   for filled buttons, never `bg-ink-900 text-ink-0`.
+- **The shell is a documentation frame** (`.app-shell` in `globals.css`): a
+  fixed-width rail (`.rail`), a hairline top bar (`.topbar`), and one measured
+  column (`.doc-col`, max 46rem) that the hero, the turn list and the composer
+  all share so text lines up down the page. Sections are separated by hairlines
+  (`--stroke-faint`) rather than cards; the accent is reserved for state, never
+  decoration. New surfaces should reuse those classes instead of inventing a
+  new container.
 - Theme is applied before paint by `THEME_SCRIPT` (`src/lib/theme.ts`) inlined
   in the layout head, so there is no flash. `ThemeToggle` reads the DOM class
   through `useSyncExternalStore` rather than mirroring it in state.

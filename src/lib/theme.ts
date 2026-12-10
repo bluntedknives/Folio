@@ -9,9 +9,9 @@ export const THEME_ANIM_CLASS = "theme-anim";
  * the wrong theme. Kept as a string because it has to be inlined into the
  * document head and executed synchronously.
  *
- * Dark is the default, not the OS preference: the design is built for it. A
- * saved choice always wins, so light is one toggle away and it sticks.
+ * Light is the default, matching the documentation frame the design follows.
+ * A saved choice always wins, so dark is one toggle away and it sticks.
  */
 export const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem(${JSON.stringify(
   THEME_KEY,
-)});var d=s?s==="dark":true;document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
+)});var d=s?s==="dark":false;document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;

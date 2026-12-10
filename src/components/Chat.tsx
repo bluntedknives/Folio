@@ -352,7 +352,7 @@ export function Chat() {
   const canRegenerate = !streaming && messages.some((m) => m.role === "user");
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-ink-100">
+    <div className="app-shell">
       {/* First thing in the tab order, so a keyboard user can jump past the
           sidebar and land on the conversation. Hidden until it is focused. */}
       <a href="#main" className="skip-link">
@@ -378,7 +378,7 @@ export function Chat() {
       <StudyMode open={studyOpen} onClose={() => setStudyOpen(false)} />
 
       <main id="main" tabIndex={-1} className="relative flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-1.5 px-3 sm:px-5">
+        <header className="topbar">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
@@ -387,12 +387,12 @@ export function Chat() {
           >
             <PanelIcon className="h-4 w-4" />
           </button>
-          <h1 className="truncate text-[0.9375rem] font-medium text-ink-900">
+          <h1 className="topbar-title">
             {conversation?.title ?? "New chat"}
           </h1>
           <span
             aria-live="polite"
-            className="ml-auto hidden items-center gap-1.5 text-[0.6875rem] text-ink-500 sm:flex"
+            className="topbar-meta hidden sm:flex"
           >
             {streaming ? (
               <>
@@ -401,7 +401,7 @@ export function Chat() {
               </>
             ) : (
               <>
-                <span className="h-1.5 w-1.5 rounded-full bg-ok" />
+                <span className="topbar-dot" />
                 {activeModel ? `${activeModel.label} · auto` : "Ready"}
               </>
             )}
@@ -446,7 +446,7 @@ export function Chat() {
               onOpenPlotter={() => setPlotterOpen(true)}
             />
           ) : (
-            <div className="mx-auto max-w-3xl py-6">
+            <div className="doc-col turn-list">
               {messages.map((m, i) => (
                 <MessageBubble
                   key={m.id}

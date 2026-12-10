@@ -99,8 +99,8 @@ export function Composer({
   const pages = video ? [] : findWebLinks(text);
 
   return (
-    <div className="px-3 pt-1 pb-4 sm:px-6">
-      <div className="mx-auto max-w-3xl">
+    <div className="pt-1 pb-4">
+      <div className="doc-col">
         {notice && (
           <p className="rise mb-2 flex items-center gap-1.5 text-[0.75rem] text-danger">{notice}</p>
         )}
@@ -157,13 +157,9 @@ export function Composer({
             setDragging(false);
             void addFiles(Array.from(e.dataTransfer.files));
           }}
-          className={`composer relative flex items-end gap-0.5 rounded-[1.75rem] border p-1.5 transition-[border-color,box-shadow,background-color] duration-200 ${
-            dragging
-              ? "border-accent bg-accent/[0.06]"
-              : focused
-                ? "border-ink-400 bg-ink-150"
-                : "border-stroke bg-ink-150"
-          }`}
+          data-dragging={dragging}
+          data-focused={focused}
+          className="composer-shell relative flex items-end gap-0.5 p-1.5"
         >
           <input
             ref={fileRef}
@@ -251,7 +247,7 @@ export function Composer({
           )}
         </div>
 
-        <p className="mt-2 text-center text-[0.6875rem] text-ink-500">
+        <p className="composer-hint">
           Paste or drop images, PDFs, audio and video. Everything stays on this device.
         </p>
       </div>
