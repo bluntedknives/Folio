@@ -382,3 +382,17 @@ HEAD:main`); keep it that way rather than merging, so the two stay identical.
 - The legal pages are the only routes that scroll; the chat screen still does
   not. They reuse the app's tokens so following a link does not feel like
   leaving the product. `app/not-found.tsx` shares their shell.
+- Web search is three engines asked in parallel, then the pages are read.
+  DuckDuckGo's HTML endpoint is challenged from a datacenter address often
+  enough that it is not dependable; the lite endpoint is challenged separately,
+  so it is tried second. Bing's RSS endpoint is not challenged but weights the
+  first query word so heavily that it is only useful for a keyword query, which
+  is why `engineQuery` strips the interrogative before asking it. Wikipedia's
+  `list=search` (full text) beats `generator=search` (titles) by a wide margin:
+  the generator returned the election in Maine for "who won the 2024 election".
+  Results are gated on covering at least half the question's words, because an
+  engine that half-understood the question answers with junk that reads as
+  confidently as the real thing. `passages.ts` then picks the paragraphs that
+  match the question; the model is told which results were read and which are
+  only snippets. Verify search changes with `?q=` against a throwaway route or
+  by decoding the `X-Folio-Sources` header, not by reading the answer text.

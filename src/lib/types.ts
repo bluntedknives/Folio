@@ -60,6 +60,16 @@ export interface Source {
   host?: string;
   /** Friendly site name for display, e.g. "Wikipedia". Falls back to `host`. */
   site?: string;
+  /**
+   * The paragraphs of the page that answer the question, when the page was
+   * fetched and read. This is the page's own text, selected against the
+   * question, not a summary of it.
+   */
+  passages?: string;
+  /** True when the page itself was read, false when only its snippet is known. */
+  read?: boolean;
+  /** Publication date the page declares, e.g. "Mar 3, 2024". */
+  published?: string;
 }
 
 /**

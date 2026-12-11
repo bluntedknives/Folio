@@ -82,6 +82,15 @@ function SourceRow({ source, index }: { source: Source; index: number }) {
           <span className="source-host">
             <span className="source-site">{host}</span>
             {path && <span className="source-path">/{truncatePath(path)}</span>}
+            {source.read && (
+              <span
+                className="source-read"
+                title="The page itself was fetched and read, not just its search snippet"
+              >
+                read
+              </span>
+            )}
+            {source.published && <span className="source-date">{source.published}</span>}
           </span>
         </span>
         <span className="source-index">{index}</span>

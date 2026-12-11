@@ -1,6 +1,6 @@
 import { readChatRequest } from "@/lib/validation";
 import { SYSTEM_PROMPT, getModel, routeFor, thinkingFor } from "@/lib/models";
-import { formatSources, search, shouldSearch } from "@/lib/search";
+import { formatSources, publicSources, search, shouldSearch } from "@/lib/search";
 import { formatUnreadableVideo, formatVideo, loadVideo } from "@/lib/youtube-server";
 import { formatPages, loadPages } from "@/lib/page-server";
 import { latestVideoId } from "@/lib/youtube";
@@ -145,7 +145,7 @@ export async function POST(request: Request) {
       Connection: "keep-alive",
       "X-Accel-Buffering": "no",
       // The client reads this to show where the answer came from.
-      "X-Folio-Sources": encodeURIComponent(JSON.stringify(sources)),
+      "X-Folio-Sources": encodeURIComponent(JSON.stringify(publicSources(sources))),
     },
   });
 }

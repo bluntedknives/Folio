@@ -953,6 +953,25 @@ input {
   color: var(--ink-450);
 }
 
+/* Marks a result whose page was actually fetched and read, rather than one
+   known only from its search snippet. */
+.source-read {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--ink-200);
+  padding: 0 0.3rem;
+  font-size: 0.5625rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-600);
+}
+
+.source-date {
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--ink-450);
+}
+
 .source-index {
   flex-shrink: 0;
   margin-top: 1px;

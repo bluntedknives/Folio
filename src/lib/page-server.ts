@@ -32,6 +32,8 @@ import type { PageContext } from "./types";
 
 const TIMEOUT_MS = 10_000;
 const MAX_BYTES = 2 * 1024 * 1024;
+/** Past this the response is refused without being read at all. */
+const HARD_LIMIT_BYTES = 20 * 1024 * 1024;
 const MAX_REDIRECTS = 4;
 const MAX_PAGES = 3;
 const CACHE_TTL_MS = 15 * 60 * 1000;
@@ -55,12 +57,20 @@ export async function loadPages(urls: string[]): Promise<PageContext[]> {
   return results.filter((page): page is PageContext => page !== null);
 }
 
-/** Loads one page, or null when it cannot be read or is not allowed. */
-export async function loadPage(rawUrl: string): Promise<PageContext | null> {
+/**
+ * Loads one page, or null when it cannot be read or is not allowed.
+ *
+ * `timeoutMs` shortens the wait for callers on their own deadline, which is how
+ * a search reads five pages without holding the turn for five timeouts.
+ */
+export async function loadPage(
+  rawUrl: string,
+  options: { timeoutMs?: number } = {},
+): Promise<PageContext | null> {
   const hit = cache.get(rawUrl);
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.value;
 
-  const value = await read(rawUrl).catch(() => null);
+  const value = await read(rawUrl, options.timeoutMs ?? TIMEOUT_MS).catch(() => null);
   remember(rawUrl, value);
   return value;
 }
@@ -73,7 +83,7 @@ function remember(url: string, value: PageContext | null): void {
   cache.set(url, { at: Date.now(), value });
 }
 
-async function read(rawUrl: string): Promise<PageContext | null> {
+async function read(rawUrl: string, timeoutMs: number): Promise<PageContext | null> {
   let current = await allowUrl(rawUrl);
   if (!current) return null;
 
@@ -85,7 +95,7 @@ async function read(rawUrl: string): Promise<PageContext | null> {
         Accept: "text/html,application/xhtml+xml,text/plain;q=0.8,*/*;q=0.5",
         "Accept-Language": "en-US,en;q=0.9",
       },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
 
     if (isRedirect(response.status)) {
@@ -241,10 +251,18 @@ function isReadableType(type: string): boolean {
   );
 }
 
-/** Reads the body, refusing anything past the cap rather than buffering it. */
+/**
+ * Reads the body up to the cap, then stops.
+ *
+ * Truncating rather than refusing matters for long articles: a Wikipedia page
+ * on a live election is several megabytes of markup, and the paragraph that
+ * answers the question is in the first few hundred kilobytes. Refusing the
+ * whole page lost exactly the pages worth reading. Anything past the hard limit
+ * is refused outright, so a mislabelled download cannot be buffered at all.
+ */
 async function readCapped(response: Response): Promise<string | null> {
   const declared = Number(response.headers.get("content-length") ?? 0);
-  if (declared > MAX_BYTES) return null;
+  if (declared > HARD_LIMIT_BYTES) return null;
   if (!response.body) return null;
 
   const reader = response.body.getReader();
@@ -257,11 +275,13 @@ async function readCapped(response: Response): Promise<string | null> {
     if (!value) continue;
     total += value.byteLength;
     if (total > MAX_BYTES) {
+      chunks.push(value.subarray(0, Math.max(0, value.byteLength - (total - MAX_BYTES))));
       await reader.cancel().catch(() => {});
-      return null;
+      break;
     }
     chunks.push(value);
   }
+  total = Math.min(total, MAX_BYTES);
 
   const merged = new Uint8Array(total);
   let offset = 0;

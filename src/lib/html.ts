@@ -149,7 +149,10 @@ function stripElements(html: string): string {
   // Block-level boundaries become paragraph breaks before the tags are removed,
   // so words from adjacent elements do not run together.
   out = out.replace(/<\s*(\/?(?:br|p|div|li|h[1-6]|tr|section|article))\b[^>]*>/gi, "\n");
-  return out.replace(/<[^>]*>/g, " ");
+  // Quotes are honoured when finding the end of a tag: an attribute can carry
+  // a `>` (Wikipedia's infobox data does, inside embedded wiki markup), and
+  // stopping at the first one spilled template JSON into the page text.
+  return out.replace(/<[^>"']*(?:(?:"[^"]*"|'[^']*')[^>"']*)*>/g, " ");
 }
 
 /**
