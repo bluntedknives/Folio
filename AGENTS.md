@@ -396,3 +396,15 @@ HEAD:main`); keep it that way rather than merging, so the two stay identical.
   match the question; the model is told which results were read and which are
   only snippets. Verify search changes with `?q=` against a throwaway route or
   by decoding the `X-Folio-Sources` header, not by reading the answer text.
+- Images ride alongside web search and are found in three places: the lead
+  image of the top Wikipedia articles, a Commons file search (`filetype:bitmap|
+  drawing`, because a diagram is almost always an SVG and its thumbnail is a
+  PNG), and Openverse for CC-licensed photographs. The lead image is what makes
+  "who won the 2024 election" show the election rather than a file called
+  `DSC_0042.jpg`, so it goes first. Every hit carries author and licence: an
+  openly licensed image without credit cannot be reused, which is the whole
+  point of using licensed sources. The images travel on `X-Folio-Images`, not in
+  the body, because the body is the model's SSE stream; the payload is kept lean
+  (no pixel sizes) since it shares a header budget with `X-Folio-Sources`.
+  The model is told the titles and that it cannot see them, because a model that
+  knows images exist will otherwise describe them.

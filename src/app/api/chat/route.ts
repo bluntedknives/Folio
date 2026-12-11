@@ -1,6 +1,7 @@
 import { readChatRequest } from "@/lib/validation";
 import { SYSTEM_PROMPT, getModel, routeFor, thinkingFor } from "@/lib/models";
 import { formatSources, publicSources, search, shouldSearch } from "@/lib/search";
+import { formatImages, publicImages, searchImages, wantsImages } from "@/lib/images";
 import { formatUnreadableVideo, formatVideo, loadVideo } from "@/lib/youtube-server";
 import { formatPages, loadPages } from "@/lib/page-server";
 import { latestVideoId } from "@/lib/youtube";
@@ -58,10 +59,20 @@ export async function POST(request: Request) {
   // A linked page is skipped for the same reason: its own text is the source.
   // An attached clip is skipped too, for the same reason again: the student is
   // asking about the clip they handed over, not about its topic.
-  let sources: Source[] = [];
-  if (!videoId && !anyVideo && pages.length === 0 && parsed.body.query && shouldSearch(parsed.body.query)) {
-    sources = await search(parsed.body.query);
-  }
+  const query = parsed.body.query ?? "";
+  // A question that asks to be shown something is worth searching even when it
+  // has none of the usual "who/what/when" markers, because the answer is the
+  // picture: "show me a diagram of the water cycle".
+  const lookUp = Boolean(query) && !videoId && !anyVideo && pages.length === 0;
+  const searching = lookUp && (shouldSearch(query) || wantsImages(query));
+
+  // Images are fetched alongside the results rather than after them: the two
+  // sources are independent, and a turn that waits for both in sequence pays
+  // for the slower one twice.
+  const [sources, images] = await Promise.all([
+    searching ? search(query) : Promise.resolve([] as Source[]),
+    searching ? searchImages(query) : Promise.resolve([]),
+  ]);
 
   // A linked video that could not be read still has to be acknowledged, or the
   // model answers as if no video were mentioned.
@@ -81,6 +92,7 @@ export async function POST(request: Request) {
 
   const extras = [
     sources.length ? formatSources(sources) : "",
+    formatImages(images),
     videoBlock,
     pageBlock,
   ]
@@ -144,8 +156,9 @@ export async function POST(request: Request) {
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
       "X-Accel-Buffering": "no",
-      // The client reads this to show where the answer came from.
+      // The client reads these to show where the answer came from.
       "X-Folio-Sources": encodeURIComponent(JSON.stringify(publicSources(sources))),
+      "X-Folio-Images": encodeURIComponent(JSON.stringify(publicImages(images))),
     },
   });
 }

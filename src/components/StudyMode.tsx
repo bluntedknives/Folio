@@ -186,6 +186,7 @@ export function StudyMode({ open, onClose }: { open: boolean; onClose: () => voi
           );
         },
         onSources: () => {},
+        onImages: () => {},
         onDone: () => {},
       });
     } catch (err) {

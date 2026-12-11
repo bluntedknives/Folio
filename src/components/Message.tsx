@@ -6,6 +6,7 @@ import { Markdown } from "./Markdown";
 import { Thinking } from "./Thinking";
 import { Working } from "./Working";
 import { Sources } from "./Sources";
+import { Images } from "./Images";
 import { VideoCard } from "./VideoCard";
 import { PageCard } from "./PageCard";
 import { copyFormatted } from "@/lib/export";
@@ -189,6 +190,10 @@ function AssistantBubble({
           <Markdown sources={message.sources} onAsk={onAsk}>
             {message.content}
           </Markdown>
+        )}
+
+        {!streaming && message.images && message.images.length > 0 && (
+          <Images images={message.images} />
         )}
 
         {!streaming && message.sources && message.sources.length > 0 && (

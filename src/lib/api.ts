@@ -1,4 +1,4 @@
-import type { Attachment, ChatMessage, Source, WireMessage, WirePart } from "./types";
+import type { Attachment, ChatMessage, ImageHit, Source, WireMessage, WirePart } from "./types";
 import { withDomain } from "./domain";
 import { latestVideoId } from "./youtube";
 
@@ -6,6 +6,7 @@ export interface StreamHandlers {
   onReasoning: (delta: string) => void;
   onContent: (delta: string) => void;
   onSources: (sources: Source[]) => void;
+  onImages: (images: ImageHit[]) => void;
   onDone: () => void;
 }
 
@@ -46,8 +47,10 @@ export async function streamChat(
   }
   if (!response.body) throw new ChatError("The server sent an empty response.");
 
-  // Search results ride along on a header, since the body is a raw SSE stream.
+  // Search results and pictures ride along on headers, since the body is a raw
+  // SSE stream.
   handlers.onSources(readSources(response.headers.get("X-Folio-Sources")));
+  handlers.onImages(readImages(response.headers.get("X-Folio-Images")));
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -178,6 +181,29 @@ function readSources(header: string | null): Source[] {
       // The server sets `host` and `site`, but a cached or older response may
       // not, so they are filled in from the URL rather than left undefined.
       .map((s) => withDomain({ ...s, snippet: s.snippet ?? "" }));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The pictures found for the turn. Anything without a thumbnail and a page to
+ * credit is dropped: an image the student cannot trace back is not usable in
+ * their work, and a broken tile is worse than none.
+ */
+function readImages(header: string | null): ImageHit[] {
+  if (!header) return [];
+  try {
+    const parsed = JSON.parse(decodeURIComponent(header)) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (i): i is ImageHit =>
+        typeof i === "object" &&
+        i !== null &&
+        typeof (i as ImageHit).thumb === "string" &&
+        typeof (i as ImageHit).page === "string" &&
+        typeof (i as ImageHit).title === "string",
+    );
   } catch {
     return [];
   }

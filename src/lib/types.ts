@@ -46,6 +46,29 @@ export interface ChatMessage {
   model?: string;
   /** Web results this answer was grounded in, when search ran for the turn. */
   sources?: Source[];
+  /** Pictures found for the question, shown under the answer. */
+  images?: ImageHit[];
+}
+
+/**
+ * One picture found for a question, with the credit that makes it usable.
+ *
+ * `thumb` is what the grid draws; `url` is the full image the viewer opens.
+ * They are separate because a 640px thumbnail and a 4000px original are the
+ * same picture but very different downloads.
+ */
+export interface ImageHit {
+  title: string;
+  thumb: string;
+  url: string;
+  /** The page the image belongs to, which is where the credit is verifiable. */
+  page: string;
+  /** Author or uploader, as the source names them. */
+  credit: string;
+  /** "CC BY-SA 4.0", "Public domain", ... */
+  license: string;
+  /** Site the image came from, e.g. "Wikimedia Commons". */
+  site: string;
 }
 
 export interface Source {

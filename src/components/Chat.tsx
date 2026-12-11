@@ -218,6 +218,9 @@ export function Chat() {
           onSources: (sources) => {
             if (sources.length) patch((m) => ({ ...m, sources }));
           },
+          onImages: (images) => {
+            if (images.length) patch((m) => ({ ...m, images }));
+          },
           onDone: () => {},
         });
         // A reasoning model can spend its whole budget on chain-of-thought and
