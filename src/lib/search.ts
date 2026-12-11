@@ -124,6 +124,10 @@ export async function search(query: string): Promise<Source[]> {
  * defining "won". Dropping the interrogative, the verb it governs, and the
  * article leaves "2024 United States presidential election", which is the
  * article the student meant.
+ *
+ * The shape they asked for is dropped too. "compare mitosis and meiosis in a
+ * table" matched pages about comparison tools, because "compare" is the only
+ * word Bing weighted; "mitosis vs meiosis" is the question underneath it.
  */
 function engineQuery(query: string): string {
   const text = query
@@ -135,8 +139,15 @@ function engineQuery(query: string): string {
     .replace(/^(is|are|was|were|do|does|did|can|could|would|should|has|have|had|will)\s+/i, "")
     .replace(/^(won|wins|win|lost|loses|lose|happened|happens)\s+/i, "")
     .replace(/^(the|a|an)\s+/i, "")
+    .replace(/\s+(?:in|as|into|using)\s+(?:a\s+|an\s+)?(?:table|list|chart|diagram|graph|paragraph|sentence|bullet\s*points?|steps?|summary|way)\b.*$/i, "")
+    .replace(/\s+for\s+me\b.*$/i, "")
     .replace(/\?+$/, "")
     .trim();
+
+  // "compare A and B" is asked as "A vs B", which is how the pages are titled.
+  const compared = /^(?:compare|contrast)\b(?:\s+and\s+contrast\b)?\s+(.+?)\s+(?:and|with|to|vs\.?|versus)\s+(.+)$/i.exec(text);
+  if (compared) return `${compared[1]} vs ${compared[2]}`;
+
   return text.length >= 3 ? text : query.trim();
 }
 

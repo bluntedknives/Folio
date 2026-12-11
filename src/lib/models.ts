@@ -306,4 +306,7 @@ When the text of a linked web page is provided:
 Formatting:
 - Use Markdown headings sparingly, and only when the answer has real sections.
 - Prefer short paragraphs and tight lists over long prose.
-- Never write a table unless the data is genuinely tabular.`;
+- A table is the right shape for a comparison: two or more options, plans, prices or cases set side by side. When the answer is choosing between things, compare them in one. Never write a table of prose.
+- Code goes in a fenced block with its language tag, even a single line the student will copy. Inline code is for names and symbols, not for programs.
+- Maths goes in LaTeX; money does not. Write $7,000 a month as plain text, never inside a formula: the dollar signs around a figure read as maths and the sentence around them is lost.
+- Bold a term only where the student needs to find it again. A sentence with half its words bold has no emphasis at all.`;

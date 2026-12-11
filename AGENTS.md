@@ -408,3 +408,16 @@ HEAD:main`); keep it that way rather than merging, so the two stay identical.
   (no pixel sizes) since it shares a header budget with `X-Folio-Sources`.
   The model is told the titles and that it cannot see them, because a model that
   knows images exist will otherwise describe them.
+- Money and maths share the dollar sign, and remark-math pairs any two on a
+  line: a paragraph of prices became one formula, KaTeX refused it, and the
+  sentence disappeared into a red error ("$7,000/month. Option 1 uses a $600k"
+  rendered as "7,000/month.Option1uses60700k"). `protectCurrency` in
+  `Markdown.tsx` escapes a `$` that introduces an amount unless what follows the
+  number carries on like maths, so `$5x + 3$` and `$2^{10}$` still render while
+  `$7,000/month` stays prose. Anything added to the render pipeline goes after
+  that guard, not before it.
+- `engineQuery` in `search.ts` strips the shape a student asked for as well as
+  the interrogative: "compare mitosis and meiosis in a table" was matching
+  compare.com and gsmarena, because "compare" was the only word the engine
+  weighted. It becomes "mitosis vs meiosis", which is how those pages are
+  titled.

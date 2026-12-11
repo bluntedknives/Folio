@@ -53,7 +53,9 @@ export const Markdown = memo(function Markdown({
           rehypePlugins={[rehypeKatex, [rehypeHighlight, { detect: true, ignoreMissing: true }]]}
           components={components}
         >
-          {byUrl ? withCitationMarkers(normalizeMath(children)) : normalizeMath(children)}
+          {byUrl
+            ? withCitationMarkers(protectCurrency(normalizeMath(children)))
+            : protectCurrency(normalizeMath(children))}
         </ReactMarkdown>
       </div>
     </AskContext.Provider>
@@ -141,6 +143,44 @@ function normalizeMath(source: string): string {
       return part
         .replace(/\\\[([\s\S]*?)\\\]/g, (_, body: string) => `$$${body.trim()}$$`)
         .replace(/\\\(([\s\S]*?)\\\)/g, (_, body: string) => `$${body.trim()}$`);
+    })
+    .join("");
+}
+
+/**
+ * Escapes the dollar signs that introduce money, so the maths parser leaves
+ * them alone.
+ *
+ * remark-math pairs any two `$` on a line, so a paragraph about a mortgage
+ * becomes one long formula: "$7,000/month. Option 1 uses a $600k" is read as
+ * maths, KaTeX refuses it, and the sentence disappears into a red error. Money
+ * is far more common in an answer than a formula that opens with a bare number,
+ * so a `$` in front of an amount is treated as currency unless what follows the
+ * number carries on like maths: `$5x + 3$`, `$2^{10}$`, `$3 + 4 = 7$`.
+ */
+function protectCurrency(source: string): string {
+  return source
+    .split(/(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]*`)/)
+    .map((part, index) => {
+      if (index % 2 === 1) return part;
+      return part.replace(/\$(?=\d)/g, (dollar, offset: number, whole: string) => {
+        const amount = /^\d[\d,]*(?:\.\d+)?/.exec(whole.slice(offset + 1));
+        if (!amount) return dollar;
+
+        const rest = whole.slice(offset + 1 + amount[0].length);
+        // $600k, $2M, $1.5bn: a unit suffix is money, not a variable.
+        if (/^\s*(?:k|m|bn|b|billion|million|thousand)\b/i.test(rest)) return "\\$";
+
+        const next = rest[0] ?? "";
+        if (!next) return "\\$";
+        // $5x, $2^{10}, $3\pi: the number is the start of an expression.
+        if (/[A-Za-z^_\\{]/.test(next)) return dollar;
+        if (next === " " || next === "\t") {
+          const operator = rest.trimStart()[0] ?? "";
+          return /[=+*/^<>_\\-]/.test(operator) ? dollar : "\\$";
+        }
+        return "\\$";
+      });
     })
     .join("");
 }
