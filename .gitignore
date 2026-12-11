@@ -43,3 +43,6 @@ next-env.d.ts
 
 # keep the example template tracked
 !.env.example
+
+# OCR model data, written at runtime
+*.traineddata

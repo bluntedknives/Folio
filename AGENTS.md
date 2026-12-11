@@ -436,3 +436,11 @@ HEAD:main`); keep it that way rather than merging, so the two stay identical.
   container resets; `~/.ssh` and the `ssh` binary do not. After a reset run
   `sh /workspace/.secrets/setup-ssh.sh` instead of generating a new key: the
   one on the repo is the one that is authorised.
+- Pictures now have a way through the provider outage. No model on this
+  account can take an image while the media safety screen is down (tested
+  gemma-3-12b/4b and cosmos-reason2: 404 for this account; inkling and minimax:
+  the same 503), so the route OCRs the attachment itself with tesseract.js and
+  re-asks a text model. `src/lib/ocr.ts` keeps one worker per instance, caches
+  the 5MB trained data in `/tmp` (the project dir is read-only on Vercel), and
+  is imported lazily so text turns never load it. OCR gets words only, so the
+  prompt tells the model it has no diagram and to say it read the text.

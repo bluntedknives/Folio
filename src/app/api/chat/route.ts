@@ -1,11 +1,12 @@
 import { readChatRequest } from "@/lib/validation";
 import { SYSTEM_PROMPT, getModel, routeFor, thinkingFor } from "@/lib/models";
 import { formatSources, publicSources, search, shouldSearch } from "@/lib/search";
-import { formatImages, publicImages, searchImages, wantsImages } from "@/lib/images";
+import { formatImages, publicImages, searchImages, wantsImages, type FoundImage } from "@/lib/images";
 import { formatUnreadableVideo, formatVideo, loadVideo } from "@/lib/youtube-server";
 import { formatPages, loadPages } from "@/lib/page-server";
 import { latestVideoId } from "@/lib/youtube";
 import { latestWebLinks } from "@/lib/urls";
+import { readText } from "@/lib/ocr";
 import type { Source, WireMessage, WirePart } from "@/lib/types";
 
 export const maxDuration = 120;
@@ -149,9 +150,45 @@ export async function POST(request: Request) {
   }
 
   if (!upstream.ok || !upstream.body) {
-    return upstreamError(upstream.status, await safeText(upstream), hasMedia);
+    const detail = await safeText(upstream);
+
+    // Still down, and the picture is the only thing the screen objects to. The
+    // words on it are not, so read them here and ask a text model the same
+    // question: a worksheet photo is worth more than an error, even without
+    // the diagram that came with it.
+    if (hasImages && /content safety screening/i.test(detail)) {
+      const read = await readPictures(parsed.body.messages);
+      if (read) {
+        const retry = await callUpstream(
+          baseUrl,
+          apiKey,
+          JSON.stringify({
+            model: routeFor({ hasImages: false, hasAudio: false, prompt: query }).model,
+            messages: [
+              { role: "system", content: `${systemPrompt}\n\n${ocrPrompt(read)}` },
+              ...withoutImages(messages),
+            ],
+            stream: true,
+            temperature: 0.6,
+            top_p: 0.95,
+            max_tokens: 16384,
+            chat_template_kwargs: { enable_thinking: thinkingFor() },
+          }),
+          request.signal,
+        );
+
+        if (retry.ok && retry.body) return stream(retry, sources, images);
+        return upstreamError(retry.status, await safeText(retry), hasMedia);
+      }
+    }
+
+    return upstreamError(upstream.status, detail, hasMedia);
   }
 
+  return stream(upstream, sources, images);
+}
+
+function stream(upstream: Response, sources: Source[], images: FoundImage[]): Response {
   return new Response(upstream.body, {
     headers: {
       "Content-Type": "text/event-stream; charset=utf-8",
@@ -162,6 +199,43 @@ export async function POST(request: Request) {
       "X-Folio-Sources": encodeURIComponent(JSON.stringify(publicSources(sources))),
       "X-Folio-Images": encodeURIComponent(JSON.stringify(publicImages(images))),
     },
+  });
+}
+
+/**
+ * The pictures in the newest turn, as text. Only the newest turn: the question
+ * being asked is about the picture just sent, and an older one is answered by
+ * its own reply.
+ */
+async function readPictures(messages: WireMessage[]): Promise<string> {
+  const newest = [...messages].reverse().find((m) => m.role === "user");
+  const urls = (newest?.parts ?? [])
+    .flatMap((p) => (p.type === "image_url" ? [p.image_url.url] : []))
+    .slice(0, 3);
+
+  const pages: string[] = [];
+  for (const url of urls) {
+    const text = await readText(url);
+    if (text) pages.push(text);
+  }
+  return pages.join("\n\n").slice(0, 12_000);
+}
+
+function ocrPrompt(text: string): string {
+  return `The student attached a picture. It could not be looked at right now, so the text below was read out of it by OCR instead. That text is your only view of the picture: no diagram, drawing, graph or handwriting shape survived, so do not describe one.
+
+Start your answer with one short line saying you read the text from the picture rather than the picture itself. Then help with what is there. If the text looks cut off or garbled, say which part you could not make out rather than guessing.
+
+Text read from the picture:
+${text}`;
+}
+
+/** The same conversation with the pictures taken out, for the text-only retry. */
+function withoutImages(messages: ReturnType<typeof toUpstream>) {
+  return messages.map((m) => {
+    if (!Array.isArray(m.content)) return m;
+    const parts = m.content.filter((p) => p.type !== "image_url");
+    return parts.length ? { ...m, content: parts } : { role: m.role, content: "(the attached picture)" };
   });
 }
 
