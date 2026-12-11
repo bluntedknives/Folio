@@ -423,7 +423,7 @@ export function Chat() {
             >
               {streaming ? (
                 <>
-                  <SpinnerIcon className="spin h-3 w-3 text-accent" />
+                  <SpinnerIcon className="spin h-3 w-3 text-brand" />
                   {working}
                 </>
               ) : (

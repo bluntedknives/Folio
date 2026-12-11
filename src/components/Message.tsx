@@ -166,7 +166,7 @@ function AssistantBubble({
     <div className="rise group flex gap-3 py-4">
       <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-stroke bg-ink-050">
         <FolioMark
-          className={`h-4 w-4 ${streaming ? "text-accent pulse-soft" : "text-ink-800"}`}
+          className={`h-4 w-4 ${streaming ? "text-brand pulse-soft" : "text-ink-800"}`}
         />
       </div>
 

@@ -40,7 +40,7 @@ export function Thinking({
         aria-expanded={open}
         className="flex w-full items-center gap-2 px-3 py-2 text-left"
       >
-        <ThoughtIcon className={`h-3.5 w-3.5 ${streaming ? "text-accent" : "text-ink-600"}`} />
+        <ThoughtIcon className={`h-3.5 w-3.5 ${streaming ? "text-brand" : "text-ink-600"}`} />
         <span
           className={`text-[11px] font-medium tracking-wide ${
             streaming ? "shimmer" : "text-ink-600"
