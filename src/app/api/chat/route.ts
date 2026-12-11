@@ -118,36 +118,38 @@ export async function POST(request: Request) {
     "",
   );
 
-  const upstream = await fetch(`${baseUrl}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "text/event-stream",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: "system", content: systemPrompt }, ...messages],
-      stream: true,
-      temperature: 0.6,
-      top_p: 0.95,
-      // Reasoning models spend most of the budget on chain-of-thought before
-      // the answer starts, so the ceiling has to cover both.
-      max_tokens: 16384,
-      // Off for everything but the deep route: it is the single biggest saving
-      // in time-to-first-token, and short homework does not need it.
-      chat_template_kwargs: { enable_thinking: thinkingFor(model) },
-      // A video's soundtrack is heard by default on the omni model, which is
-      // what lets it answer a question that is spoken rather than written.
-      ...(parsed.body.hasVideo && getModel(model)?.audio
-        ? { mm_processor_kwargs: { use_audio_in_video: true } }
-        : {}),
-    }),
-    signal: AbortSignal.any([request.signal, AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)]),
+  const payload = JSON.stringify({
+    model,
+    messages: [{ role: "system", content: systemPrompt }, ...messages],
+    stream: true,
+    temperature: 0.6,
+    top_p: 0.95,
+    // Reasoning models spend most of the budget on chain-of-thought before
+    // the answer starts, so the ceiling has to cover both.
+    max_tokens: 16384,
+    chat_template_kwargs: { enable_thinking: thinkingFor() },
+    // A video's soundtrack is heard by default on the omni model, which is
+    // what lets it answer a question that is spoken rather than written.
+    ...(parsed.body.hasVideo && getModel(model)?.audio
+      ? { mm_processor_kwargs: { use_audio_in_video: true } }
+      : {}),
   });
 
+  const hasMedia = hasImages || hasAudio || hasVideo;
+  let upstream = await callUpstream(baseUrl, apiKey, payload, request.signal);
+
+  // The media safety screen fails closed: while it is down, every request
+  // carrying a picture answers 503 "content safety screening is temporarily
+  // unavailable" and text is unaffected. "Temporarily" is worth believing once,
+  // since the alternative is a student re-sending a photo that was never at
+  // fault.
+  if (upstream.status === 503 && hasMedia) {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    upstream = await callUpstream(baseUrl, apiKey, payload, request.signal);
+  }
+
   if (!upstream.ok || !upstream.body) {
-    return upstreamError(upstream.status, await safeText(upstream));
+    return upstreamError(upstream.status, await safeText(upstream), hasMedia);
   }
 
   return new Response(upstream.body, {
@@ -225,6 +227,24 @@ function toUpstream(messages: WireMessage[], frames: string[]) {
   });
 }
 
+function callUpstream(
+  baseUrl: string,
+  apiKey: string,
+  payload: string,
+  signal: AbortSignal,
+): Promise<Response> {
+  return fetch(`${baseUrl}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "text/event-stream",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: payload,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)]),
+  });
+}
+
 async function safeText(res: Response): Promise<string> {
   try {
     return await res.text();
@@ -233,18 +253,26 @@ async function safeText(res: Response): Promise<string> {
   }
 }
 
-function upstreamError(status: number, body: string): Response {
+function upstreamError(status: number, body: string, hasMedia: boolean): Response {
   const detail = extractDetail(body);
+  // The provider's picture screen fails closed rather than open, so a downed
+  // screen looks exactly like a bad request. Say which it is: the student's
+  // photo is fine and re-uploading it will not help.
+  const screening = /content safety screening/i.test(body) || /content safety screening/i.test(detail);
   const friendly =
-    status === 401 || status === 403
-      ? "The NVIDIA API key was rejected. Check NVIDIA_API_KEY in .env.local."
-      : status === 404
-        ? "That model is not available on this account. Pick another model."
-        : status === 429
-          ? "Rate limited by NVIDIA. Wait a moment and try again."
-          : status >= 500
-            ? "NVIDIA returned a server error. Try again in a moment."
-            : detail || "The model request failed.";
+    screening && hasMedia
+      ? "NVIDIA cannot check pictures right now, so the image could not be read. The file is fine: try again in a few minutes, or type out what it shows and I will work from that."
+      : status === 401 || status === 403
+        ? "The NVIDIA API key was rejected. Check NVIDIA_API_KEY in .env.local."
+        : status === 404
+          ? "That model is not available on this account. Pick another model."
+          : status === 429
+            ? "Rate limited by NVIDIA. Wait a moment and try again."
+            : status >= 500
+              ? hasMedia
+                ? "NVIDIA returned a server error while reading the picture. Try again in a moment."
+                : "NVIDIA returned a server error. Try again in a moment."
+              : detail || "The model request failed.";
 
   return Response.json({ error: friendly, upstream: detail || undefined }, { status });
 }
@@ -253,7 +281,12 @@ function extractDetail(body: string): string {
   if (!body) return "";
   try {
     const parsed = JSON.parse(body) as { detail?: unknown; error?: unknown; message?: unknown };
-    for (const value of [parsed.detail, parsed.error, parsed.message]) {
+    // NVIDIA nests the reason one level down: {"error":{"message":"..."}}.
+    const nested =
+      parsed.error && typeof parsed.error === "object"
+        ? (parsed.error as { message?: unknown }).message
+        : undefined;
+    for (const value of [parsed.detail, nested, parsed.error, parsed.message]) {
       if (typeof value === "string" && value.trim()) return value.trim().slice(0, 300);
     }
   } catch {

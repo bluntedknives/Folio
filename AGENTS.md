@@ -421,3 +421,14 @@ HEAD:main`); keep it that way rather than merging, so the two stay identical.
   compare.com and gsmarena, because "compare" was the only word the engine
   weighted. It becomes "mitosis vs meiosis", which is how those pages are
   titled.
+- Two live complaints traced to the provider and to routing, not to the UI.
+  NVIDIA's media safety screen fails closed: while it is down, every request
+  carrying a picture answers `503 content safety screening is temporarily
+  unavailable` and text is untouched, so the failure looks like a bad request.
+  The route retries a media request once and then says the picture could not be
+  read rather than "server error", because the student's photo is fine.
+- Routing to `nvidia/nemotron-3-ultra-550b-a55b` was the "it thinks too long"
+  bug: 22s on a question the 120B answers in 3.4s. `DEEP_MODEL_ID` is the 120B
+  now, Ultra stays in the catalogue but is never routed to, and
+  `thinkingFor()` is false everywhere (chain-of-thought added ~50% to every
+  answer and repeated what the answer already said).

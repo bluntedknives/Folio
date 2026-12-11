@@ -49,6 +49,10 @@ export const MODELS: ModelInfo[] = [
     reasoning: true,
     tier: "deep",
   },
+  // Ultra is kept for an explicit request but is never routed to: measured on
+  // this account it takes 22s on a question the 120B answers in 3s, and a
+  // student watching a spinner for twenty seconds does not care how strong the
+  // model is.
   {
     id: "nvidia/nemotron-3.5-super-vl-120b-a12b",
     label: "Vision",
@@ -64,7 +68,7 @@ export const MODELS: ModelInfo[] = [
 export const DEFAULT_MODEL_ID = MODELS[0].id;
 export const VISION_MODEL_ID = "nvidia/nemotron-3.5-super-vl-120b-a12b";
 export const QUICK_MODEL_ID = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning";
-export const DEEP_MODEL_ID = "nvidia/nemotron-3-ultra-550b-a55b";
+export const DEEP_MODEL_ID = "nvidia/nemotron-3.5-super-vl-120b-a12b";
 /**
  * The only model that hears audio. Used for any turn carrying an audio clip or
  * a video, because a video with a soundtrack is heard here and nowhere else.
@@ -132,15 +136,16 @@ const LABEL_BY_ROUTE: Record<Route, string> = {
 /**
  * Whether the model is allowed to reason before answering.
  *
- * The Nemotron models spend most of their time on chain-of-thought, and for
- * most homework that time buys nothing: measured on this account, turning it
- * off took a conceptual question from 5.3s to 1.2s and a calculus problem from
- * 7.0s to 2.1s, with no loss in the answer. It is kept for the `deep` route,
- * where the prompt is long or the problem is genuinely multi-step, because
- * that is where the extra deliberation pays for itself.
+ * Off, everywhere. Measured on this account, turning it off took a conceptual
+ * question from 5.3s to 1.2s and a calculus problem from 7.0s to 2.1s, and the
+ * answers were the same: these models narrate working they then repeat. The
+ * student is waiting on the first token, so nothing is spent before it.
+ *
+ * Kept as a function because the flag is read in two places and a later model
+ * that is worth the wait should be able to turn it back on for one route.
  */
-export function thinkingFor(modelId: string): boolean {
-  return getModel(modelId)?.tier === "deep";
+export function thinkingFor(): boolean {
+  return false;
 }
 
 export interface RouteDecision {
@@ -173,7 +178,7 @@ export function routeFor({
   return {
     model,
     label: LABEL_BY_ROUTE[route],
-    thinking: thinkingFor(model),
+    thinking: thinkingFor(),
   };
 }
 
