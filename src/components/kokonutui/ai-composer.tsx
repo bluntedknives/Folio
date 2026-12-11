@@ -482,7 +482,7 @@ function MentionMenu({
   return (
     <motion.div
       animate={{ opacity: 1 }}
-      className="absolute inset-x-0 bottom-full z-10 mb-2 rounded-2xl bg-ink-000 p-1 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)] ring-1 ring-ink-900/10  "
+      className="absolute inset-x-0 bottom-full z-30 mb-2 rounded-2xl bg-ink-000 p-1 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)] ring-1 ring-ink-900/10  "
       exit={{ opacity: 0, transition: { duration: 0.08 } }}
       initial={{ opacity: 0 }}
       transition={{ duration: 0.12, ease: EASE_OUT }}
@@ -490,7 +490,12 @@ function MentionMenu({
       <p className="px-2.5 pt-1.5 pb-1 text-[11px] text-ink-900/40 ">
         Add context
       </p>
-      <div aria-label="Context" id={id} role="listbox">
+      <div
+        aria-label="Context"
+        className="max-h-64 overflow-y-auto overscroll-contain"
+        id={id}
+        role="listbox"
+      >
         {options.map((source, i) => {
           const Icon = KIND_ICONS[source.kind];
           const active = i === activeIndex;

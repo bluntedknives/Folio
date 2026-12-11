@@ -80,7 +80,7 @@ export function Sidebar({
             onClick={onClose}
             aria-label="Close sidebar"
             title="Close sidebar"
-            className="panel-close md:hidden"
+            className="panel-close"
           >
             <PanelIcon className="h-4 w-4" />
           </button>

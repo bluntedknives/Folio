@@ -2858,6 +2858,13 @@ input {
   background: var(--ink-150);
   color: var(--ink-900);
 }
+/* On desktop the topbar toggle does the closing, so the panel keeps its own
+   close control for phones only. Tailwind's md:hidden loses to this file. */
+@media (min-width: 48rem) {
+  .panel-head .panel-close {
+    display: none;
+  }
+}
 
 .panel-search {
   position: relative;
