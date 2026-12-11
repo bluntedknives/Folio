@@ -8,6 +8,11 @@ export const MAX_PDF_BYTES = 24 * 1024 * 1024;
 /** Total attachments allowed on one message. */
 export const MAX_ATTACHMENTS = 6;
 
+/** What the composer takes, as an input's accept: images, PDFs, audio, clips. */
+export const ACCEPT =
+  "image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,image/heic,image/heif," +
+  "application/pdf,audio/*,video/mp4,video/quicktime,video/webm,video/x-m4v,.mp4,.m4v,.mov,.webm";
+
 const MAX_EDGE = 1600;
 const MIN_EDGE = 128;
 const JPEG_QUALITY = 0.86;

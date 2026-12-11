@@ -20,7 +20,8 @@ import { conversationToMarkdown, downloadText, safeFilename } from "@/lib/export
 import { Sidebar } from "./Sidebar";
 import { MessageBubble } from "./Message";
 import Link from "next/link";
-import { Composer } from "./Composer";
+import AIComposer from "@/components/kokonutui/ai-composer";
+import { ACCEPT, MAX_ATTACHMENTS, readAttachments } from "@/lib/attachment";
 import { EmptyState } from "./EmptyState";
 import { Plotter } from "./Plotter";
 import { StudyMode } from "./StudyMode";
@@ -30,6 +31,7 @@ import {
   ArrowDownIcon,
   DownloadIcon,
   PanelIcon,
+  PlotIcon,
   ScreenIcon,
   SpinnerIcon,
 } from "./icons";
@@ -362,13 +364,24 @@ export function Chat() {
   // One composer, placed in the middle of the empty page or docked under the
   // conversation. Rendering it twice would duplicate the textarea state.
   const composer = (
-    <Composer
-      disabled={!hydrated || streaming}
-      streaming={streaming}
-      modelLabel={activeModel?.label ?? "Auto"}
-      onSend={send}
+    <AIComposer
+      sources={[]}
+      models={[
+        { name: activeModel?.label ?? "Auto", description: "Chosen for each message" },
+      ]}
+      defaultModel={activeModel?.label ?? "Auto"}
+      defaultValue=""
+      placeholder="Ask about any homework…"
+      accept={ACCEPT}
+      maxFiles={MAX_ATTACHMENTS}
+      status={streaming ? "streaming" : "ready"}
       onStop={stop}
-      onOpenPlotter={() => setPlotterOpen(true)}
+      onSubmit={async (message) => {
+        const attachments = message.files.length
+          ? await readAttachments(message.files)
+          : [];
+        await send(message.text, attachments);
+      }}
     />
   );
 
@@ -442,6 +455,15 @@ export function Chat() {
               className="icon-button disabled:opacity-30"
             >
               <DownloadIcon className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setPlotterOpen(true)}
+              aria-label="Open the plotter"
+              title="Plot a graph"
+              className="icon-button"
+            >
+              <PlotIcon className="h-4 w-4" />
             </button>
             <button
               type="button"
