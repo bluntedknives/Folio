@@ -176,9 +176,9 @@ const DEFAULT_VALUE =
   "Rework @pricing-table.tsx so the tiers match @Q4 launch plan, and keep the tone of @Brand voice.";
 
 /** Roughly how tall the menu is: its header and hints plus up to five rows. */
-const MENU_HEADER = 64;
-const MENU_ROW = 44;
-const MENU_ROWS = 5;
+const MENU_HEADER = 56;
+const MENU_ROW = 36;
+const MENU_ROWS = 3;
 const TOPBAR = 52;
 
 const KIND_ICONS: Record<ComposerSourceKind | "upload" | "image", LucideIcon> =
@@ -500,12 +500,12 @@ function MentionMenu({
       initial={{ opacity: 0 }}
       transition={{ duration: 0.12, ease: EASE_OUT }}
     >
-      <p className="px-2.5 pt-1.5 pb-1 text-[11px] text-ink-900/40 ">
+      <p className="px-2.5 pt-1 pb-0.5 text-[11px] text-ink-900/40 ">
         Add context
       </p>
       <div
         aria-label="Context"
-        className="max-h-64 overflow-y-auto overscroll-contain"
+        className="max-h-28 overflow-y-auto overscroll-contain [scrollbar-width:thin]"
         id={id}
         role="listbox"
         style={listMax ? { maxHeight: listMax } : undefined}
@@ -519,7 +519,7 @@ function MentionMenu({
             <div
               aria-selected={active}
               className={cn(
-                "flex h-10 cursor-pointer items-center gap-2.5 rounded-xl px-2.5",
+                "flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5",
                 active && "bg-ink-900/[0.04] "
               )}
               id={`${id}-${source.id}`}
