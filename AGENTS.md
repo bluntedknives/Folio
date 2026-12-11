@@ -432,3 +432,7 @@ HEAD:main`); keep it that way rather than merging, so the two stay identical.
   now, Ultra stays in the catalogue but is never routed to, and
   `thinkingFor()` is false everywhere (chain-of-thought added ~50% to every
   answer and repeated what the answer already said).
+- The Folio deploy key lives in `/workspace/.secrets/folio_deploy` and survives
+  container resets; `~/.ssh` and the `ssh` binary do not. After a reset run
+  `sh /workspace/.secrets/setup-ssh.sh` instead of generating a new key: the
+  one on the repo is the one that is authorised.
