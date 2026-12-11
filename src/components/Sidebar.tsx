@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ConversationSummary } from "@/lib/store";
 import { ThemeToggle } from "./ThemeToggle";
-import { FolioMark, PanelIcon, SearchIcon, SettingsIcon, TrashIcon } from "./icons";
+import { FolioMark, PanelIcon, PlusIcon, SearchIcon, SettingsIcon, TrashIcon } from "./icons";
 
 /**
  * One sidebar, not two. Open WebUI's logo/new-chat/name row, a search field
@@ -69,26 +69,31 @@ export function Sidebar({
 
       <aside className="sidebar-panel" data-open={open} aria-label="Chat history">
         <div className="panel-head">
-          <button
-            type="button"
-            onClick={onNew}
-            aria-label="New chat"
-            title="New chat"
-            className="panel-close"
-          >
-            <FolioMark className="h-[1.05rem] w-[1.05rem]" />
-          </button>
-          <span className="panel-brand truncate">Folio</span>
+          <span className="panel-brand gap-2">
+            <FolioMark className="h-[1.05rem] w-[1.05rem] shrink-0" />
+            <span className="truncate">Folio</span>
+          </span>
+          {/* Phones close the slide-over from here; on desktop the single
+              topbar toggle is the only sidebar control. */}
           <button
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
             title="Close sidebar"
-            className="panel-close"
+            className="panel-close md:hidden"
           >
             <PanelIcon className="h-4 w-4" />
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={onNew}
+          className="mx-2 mb-1 flex h-8 shrink-0 items-center gap-2 rounded-lg px-2.5 text-[0.8125rem] text-ink-700 transition-colors hover:bg-ink-150 hover:text-ink-900"
+        >
+          <PlusIcon className="h-4 w-4 shrink-0" />
+          New chat
+        </button>
 
         <div className="panel-search">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-[1.15rem] h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />

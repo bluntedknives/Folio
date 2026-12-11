@@ -20,7 +20,7 @@ import { conversationToMarkdown, downloadText, safeFilename } from "@/lib/export
 import { Sidebar } from "./Sidebar";
 import { MessageBubble } from "./Message";
 import Link from "next/link";
-import AIComposer from "@/components/kokonutui/ai-composer";
+import AIComposer, { type ComposerSource } from "@/components/kokonutui/ai-composer";
 import { ACCEPT, MAX_ATTACHMENTS, readAttachments } from "@/lib/attachment";
 import { EmptyState } from "./EmptyState";
 import { Plotter } from "./Plotter";
@@ -45,6 +45,22 @@ function lastTurnWasMultimodal(messages: ChatMessage[]): boolean {
     }
   }
   return false;
+}
+
+/** Longest slice of an earlier chat worth spending context on. */
+const EARLIER_CHAT_LIMIT = 4000;
+
+/**
+ * Folds the chats an @-mention pulled in into the prompt, so the model reads
+ * them as quoted context rather than as part of the question.
+ */
+function withEarlierChats(text: string, chats: Conversation[]): string {
+  if (!chats.length) return text;
+  const blocks = chats.map((chat) => {
+    const body = conversationToMarkdown(chat).slice(0, EARLIER_CHAT_LIMIT);
+    return `Earlier chat, "${chat.title}":\n\n${body}\n\n(end of that chat)`;
+  });
+  return `${blocks.join("\n\n")}\n\n${text}`;
 }
 
 /**
@@ -230,8 +246,12 @@ export function Chat() {
     [],
   );
 
+  /**
+   * `prompt` is what the model reads when it differs from what the user sees,
+   * as when an @-mentioned chat is folded in as context.
+   */
   const send = useCallback(
-    async (text: string, attachments: Attachment[]) => {
+    async (text: string, attachments: Attachment[], prompt = text) => {
       if (!conversation) return;
 
       // A follow-up question about a photo still needs the photo, so keep the
@@ -241,7 +261,7 @@ export function Chat() {
       const hasImages =
         attachments.some((a) => a.kind !== "video") || lastTurnWasMultimodal(conversation.messages);
       const hasAudio = attachments.some((a) => a.kind === "audio");
-      const { model, label } = routeFor({ hasImages, hasAudio, hasVideo, prompt: text });
+      const { model, label } = routeFor({ hasImages, hasAudio, hasVideo, prompt });
 
       const userMessage: ChatMessage = {
         id: newId(),
@@ -274,7 +294,7 @@ export function Chat() {
       writeConversation(next);
       setSummaries(listConversations());
 
-      await runTurn(history, assistantId, model, label, text);
+      await runTurn(history, assistantId, model, label, prompt);
     },
     [conversation, runTurn],
   );
@@ -358,6 +378,20 @@ export function Chat() {
     return lastAssistant?.model ? getModel(lastAssistant.model) : undefined;
   }, [messages]);
 
+  const composerSources = useMemo<ComposerSource[]>(
+    () =>
+      summaries
+        .filter((s) => s.id !== conversation?.id)
+        .slice(0, 12)
+        .map((s) => ({
+          id: s.id,
+          label: s.title,
+          kind: "chat" as const,
+          detail: `${s.messageCount} message${s.messageCount === 1 ? "" : "s"}`,
+        })),
+    [summaries, conversation?.id],
+  );
+
   const canExport = messages.some((m) => m.content.trim());
   const canRegenerate = !streaming && messages.some((m) => m.role === "user");
 
@@ -365,7 +399,8 @@ export function Chat() {
   // conversation. Rendering it twice would duplicate the textarea state.
   const composer = (
     <AIComposer
-      sources={[]}
+      className="max-w-none"
+      sources={composerSources}
       models={[
         { name: activeModel?.label ?? "Auto", description: "Chosen for each message" },
       ]}
@@ -377,10 +412,13 @@ export function Chat() {
       status={streaming ? "streaming" : "ready"}
       onStop={stop}
       onSubmit={async (message) => {
+        const earlier = message.sources
+          .map((source) => readConversation(source.id))
+          .filter((chat): chat is Conversation => Boolean(chat));
         const attachments = message.files.length
           ? await readAttachments(message.files)
           : [];
-        await send(message.text, attachments);
+        await send(message.text, attachments, withEarlierChats(message.text, earlier));
       }}
     />
   );
@@ -420,9 +458,10 @@ export function Chat() {
         <header className="topbar">
           <button
             type="button"
-            onClick={() => setSidebarChoice(true)}
-            aria-label="Open chats"
-            className={sidebarOpen ? "topbar-menu md:hidden" : "topbar-menu"}
+            onClick={() => setSidebarChoice((prev) => !(prev ?? isDesktop))}
+            aria-label={sidebarOpen ? "Hide chats" : "Show chats"}
+            title={sidebarOpen ? "Hide chats" : "Show chats"}
+            className="topbar-menu"
           >
             <PanelIcon className="h-4 w-4" />
           </button>
