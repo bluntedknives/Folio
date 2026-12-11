@@ -175,6 +175,12 @@ const DEFAULT_MODELS: ComposerModel[] = [
 const DEFAULT_VALUE =
   "Rework @pricing-table.tsx so the tiers match @Q4 launch plan, and keep the tone of @Brand voice.";
 
+/** Roughly how tall the menu is: its header and hints plus up to five rows. */
+const MENU_HEADER = 64;
+const MENU_ROW = 44;
+const MENU_ROWS = 5;
+const TOPBAR = 52;
+
 const KIND_ICONS: Record<ComposerSourceKind | "upload" | "image", LucideIcon> =
   {
     file: FileCode2,
@@ -468,6 +474,8 @@ function MentionMenu({
   mentioned,
   onHover,
   onPick,
+  dropDown,
+  listMax,
 }: {
   id: string;
   options: ComposerSource[];
@@ -476,13 +484,18 @@ function MentionMenu({
   mentioned: Set<string>;
   onHover: (index: number) => void;
   onPick: (source: ComposerSource) => void;
+  dropDown: boolean;
+  listMax?: number;
 }) {
   // Opened by typing, so it only fades: nothing travels between the
   // keystroke and the list.
   return (
     <motion.div
       animate={{ opacity: 1 }}
-      className="absolute inset-x-0 bottom-full z-30 mb-2 rounded-2xl bg-ink-000 p-1 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)] ring-1 ring-ink-900/10  "
+      className={cn(
+        "absolute inset-x-0 z-30 rounded-2xl bg-ink-000 p-1 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)] ring-1 ring-ink-900/10  ",
+        dropDown ? "top-full mt-2" : "bottom-full mb-2",
+      )}
       exit={{ opacity: 0, transition: { duration: 0.08 } }}
       initial={{ opacity: 0 }}
       transition={{ duration: 0.12, ease: EASE_OUT }}
@@ -495,6 +508,7 @@ function MentionMenu({
         className="max-h-64 overflow-y-auto overscroll-contain"
         id={id}
         role="listbox"
+        style={listMax ? { maxHeight: listMax } : undefined}
       >
         {options.map((source, i) => {
           const Icon = KIND_ICONS[source.kind];
@@ -1335,7 +1349,25 @@ export default function AIComposer({
   const lowered = query?.toLowerCase() ?? "";
   const options = menuOptions(sources, query);
   const menuOpen = options.length > 0 && !menuDismissed;
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [dropDown, setDropDown] = useState(false);
+  const [spaceAbove, setSpaceAbove] = useState(0);
   const activeIndex = Math.min(menuIndex, options.length - 1);
+
+  useEffect(() => {
+    if (!menuOpen) {
+      return;
+    }
+    const box = boxRef.current;
+    if (!box) {
+      return;
+    }
+    const needed = MENU_HEADER + Math.min(options.length, MENU_ROWS) * MENU_ROW;
+    const room = Math.max(0, box.getBoundingClientRect().top - TOPBAR - 8);
+    setSpaceAbove(room);
+    // Under the topbar there is nothing to open into, so hang it below instead.
+    setDropDown(room < needed);
+  }, [menuOpen, options.length]);
   // With `status`, your chat says when a run goes; without, the promise.
   const busy = status
     ? status === "submitted" || status === "streaming"
@@ -1672,6 +1704,7 @@ export default function AIComposer({
           />
 
           <div
+            ref={boxRef}
             className={cn(
               "relative rounded-[18px] bg-ink-000 ring-1 ring-ink-900/[0.08]  ",
               "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_20px_-10px_rgb(0_0_0/0.12)]",
@@ -1683,6 +1716,8 @@ export default function AIComposer({
               {menuOpen && (
                 <MentionMenu
                   activeIndex={activeIndex}
+                  dropDown={dropDown}
+                  listMax={dropDown ? undefined : Math.max(88, spaceAbove - MENU_HEADER)}
                   id={menuId}
                   mentioned={new Set(mentioned.map((s) => s.id))}
                   onHover={setMenuIndex}
