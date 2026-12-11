@@ -3,19 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ConversationSummary } from "@/lib/store";
 import { ThemeToggle } from "./ThemeToggle";
-import {
-  FolioMark,
-  PencilIcon,
-  SearchIcon,
-  SettingsIcon,
-  TrashIcon,
-  XIcon,
-} from "./icons";
+import { FolioMark, PanelIcon, SearchIcon, SettingsIcon, TrashIcon } from "./icons";
 
 /**
- * Open WebUI's two-part sidebar: a 42px icon rail pinned to the edge and a
- * 260px panel that slides out beside it holding search, history and the user
- * row. The panel is a place you visit, so the conversation keeps the full width.
+ * One sidebar, not two. Open WebUI's logo/new-chat/name row, a search field
+ * with the command hint, the chat list, and a user row holding theme and
+ * settings. Inline and pushing the conversation on desktop; a slide-over on
+ * phones, where there is no room to push.
  */
 export function Sidebar({
   conversations,
@@ -48,62 +42,23 @@ export function Sidebar({
   }, [conversations, query]);
 
   useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && open) {
+        onClose();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        onOpen();
+        window.setTimeout(() => searchRef.current?.focus(), 80);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onOpen, onClose]);
 
   return (
     <>
-      <aside className="rail" aria-label="Folio">
-        <button
-          type="button"
-          onClick={open ? onClose : onOpen}
-          aria-label={open ? "Close sidebar" : "Open sidebar"}
-          aria-expanded={open}
-          className="rail-logo"
-        >
-          <FolioMark className="h-[1.15rem] w-[1.15rem] text-ink-900" />
-        </button>
-
-        <button
-          type="button"
-          onClick={onNew}
-          aria-label="New chat"
-          title="New chat"
-          className="rail-btn"
-        >
-          <PencilIcon className="h-[1.1rem] w-[1.1rem]" />
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpen}
-          aria-label="Search chats"
-          title="Search chats"
-          className="rail-btn"
-          data-active={open}
-        >
-          <SearchIcon className="h-[1.1rem] w-[1.1rem]" />
-        </button>
-
-        <div className="mt-auto flex flex-col items-center gap-1">
-          <ThemeToggle className="rail-btn" />
-          <button
-            type="button"
-            onClick={onSettings}
-            aria-label="Settings"
-            title="Settings"
-            className="rail-btn"
-          >
-            <SettingsIcon className="h-[1.1rem] w-[1.1rem]" />
-          </button>
-        </div>
-      </aside>
-
       <div
         onClick={onClose}
         aria-hidden
@@ -112,9 +67,15 @@ export function Sidebar({
         }`}
       />
 
-      <div className="rail-panel" data-open={open} role="dialog" aria-label="Chat history">
+      <aside className="sidebar-panel" data-open={open} aria-label="Chat history">
         <div className="panel-head">
-          <button type="button" onClick={onNew} aria-label="New chat" className="panel-close">
+          <button
+            type="button"
+            onClick={onNew}
+            aria-label="New chat"
+            title="New chat"
+            className="panel-close"
+          >
             <FolioMark className="h-[1.05rem] w-[1.05rem]" />
           </button>
           <span className="panel-brand truncate">Folio</span>
@@ -122,9 +83,10 @@ export function Sidebar({
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
+            title="Close sidebar"
             className="panel-close"
           >
-            <XIcon className="h-4 w-4" />
+            <PanelIcon className="h-4 w-4" />
           </button>
         </div>
 
@@ -137,6 +99,9 @@ export function Sidebar({
             placeholder="Search"
             aria-label="Search chats"
           />
+          <span className="search-kbd" aria-hidden>
+            ⌘K
+          </span>
         </div>
 
         <p className="panel-label">Chats</p>
@@ -177,6 +142,7 @@ export function Sidebar({
             Y
           </span>
           <span className="min-w-0 flex-1 truncate text-[0.875rem] text-ink-800">You</span>
+          <ThemeToggle className="panel-close" />
           <button
             type="button"
             onClick={onSettings}
@@ -187,7 +153,7 @@ export function Sidebar({
             <SettingsIcon className="h-4 w-4" />
           </button>
         </div>
-      </div>
+      </aside>
     </>
   );
 }

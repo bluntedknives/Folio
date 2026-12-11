@@ -28,7 +28,6 @@ import { Settings } from "./Settings";
 import { useMediaQuery } from "@/lib/use-media-query";
 import {
   ArrowDownIcon,
-  DocIcon,
   DownloadIcon,
   PanelIcon,
   ScreenIcon,
@@ -410,15 +409,12 @@ export function Chat() {
             type="button"
             onClick={() => setSidebarChoice(true)}
             aria-label="Open chats"
-            className="topbar-menu"
+            className={sidebarOpen ? "topbar-menu md:hidden" : "topbar-menu"}
           >
             <PanelIcon className="h-4 w-4" />
           </button>
 
-          <div className="tab-chip">
-            <DocIcon className="h-3.5 w-3.5 shrink-0 text-ink-500" />
-            <span className="min-w-0 truncate">{conversation?.title ?? "New chat"}</span>
-          </div>
+          <span className="chat-title">{conversation?.title ?? "New chat"}</span>
 
           <div className="ml-auto flex items-center gap-1">
             <span

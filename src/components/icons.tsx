@@ -128,6 +128,16 @@ export function TrashIcon({ className }: IconProps) {
   );
 }
 
+/** Straight up arrow. Sits on the filled send circle. */
+export function ArrowUpIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className} strokeWidth={2}>
+      <path d="M12 19V5.5" />
+      <path d="m5.75 11.75 6.25-6.25 6.25 6.25" />
+    </svg>
+  );
+}
+
 export function PanelIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className}>

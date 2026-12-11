@@ -35,25 +35,27 @@ export function EmptyState({
 }) {
   return (
     <div className="empty-wrap">
-      <div className="mx-auto w-full max-w-3xl">
+      <div className="mx-auto w-full max-w-[42rem]">
         <h1 className="greeting rise">{BRAND.tagline}</h1>
 
         <div className="mt-6">{composer}</div>
 
         <div className="mt-7">
-          <p className="px-3 pb-1.5 text-[0.75rem] font-medium text-ink-600">Suggested</p>
-          {STARTERS.map((s, i) => (
-            <button
-              key={s.title}
-              type="button"
-              onClick={() => onPick(s.body)}
-              style={{ animationDelay: `${60 + i * 40}ms` }}
-              className="suggest-row rise"
-            >
-              <span className="suggest-title">{s.title}</span>
-              <span className="suggest-sub">{s.body}</span>
-            </button>
-          ))}
+          <p className="px-1 pb-2 text-[0.75rem] font-medium text-ink-600">Suggested</p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {STARTERS.map((s, i) => (
+              <button
+                key={s.title}
+                type="button"
+                onClick={() => onPick(s.body)}
+                style={{ animationDelay: `${60 + i * 40}ms` }}
+                className="suggest-chip rise"
+              >
+                <span className="suggest-title">{s.title}</span>
+                <span className="suggest-sub">{s.body}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

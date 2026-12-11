@@ -9,7 +9,7 @@ import {
   ImageIcon,
   PlayIcon,
   PlotIcon,
-  SendIcon,
+  ArrowUpIcon,
   StopIcon,
   VideoIcon,
   XIcon,
@@ -251,7 +251,7 @@ export function Composer({
                       : "bg-ink-200 text-ink-500"
                   }`}
                 >
-                  <SendIcon className="h-[1.15rem] w-[1.15rem]" />
+                  <ArrowUpIcon className="h-[1.05rem] w-[1.05rem]" />
                 </button>
               )}
             </div>
